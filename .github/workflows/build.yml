@@ -1,9 +1,12 @@
-name: Build Android APK and iOS Web PWA
+name: Build APK and Web PWA to GitHub Releases
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-android:
@@ -35,17 +38,25 @@ jobs:
           flutter-version: '3.41.0'
           channel: 'stable'
 
-      - name: Install Flet
+      - name: Install dependencies
         run: pip install --no-cache-dir -r requirements.txt
 
       - name: Build Android APK
         run: flet build apk --yes
 
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PeriodTracker-Android-APK
-          path: build/apk/*.apk
+      - name: Prepare APK asset
+        run: |
+          mkdir -p dist-assets
+          cp build/apk/*.apk dist-assets/
+
+      - name: Upload APK to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: latest-build
+        run: |
+          APK_PATH=$(ls dist-assets/*.apk | head -n 1)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Latest Build" --notes "Автосборка APK и Web PWA"
+          gh release upload "$TAG" "$APK_PATH" --clobber
 
   build-web:
     runs-on: ubuntu-latest
@@ -64,14 +75,28 @@ jobs:
           flutter-version: '3.41.0'
           channel: 'stable'
 
-      - name: Install Flet
+      - name: Install dependencies
         run: pip install --no-cache-dir -r requirements.txt
 
-      - name: Build Web PWA for iPhone
+      - name: Build Web PWA
         run: flet build web --yes
 
-      - name: Upload Web PWA
-        uses: actions/upload-artifact@v4
-        with:
-          name: PeriodTracker-iOS-Web
-          path: build/web/
+      - name: Pack Web PWA zip
+        run: |
+          mkdir -p dist-assets
+          zip -r dist-assets/PeriodTracker-iOS-Web.zip build/web
+
+      - name: Upload Web ZIP to Release
+        needs: []
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: latest-build
+        run: |
+          for i in 1 2 3 4 5; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 5
+          done
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Latest Build" --notes "Автосборка APK и Web PWA"
+          gh release upload "$TAG" dist-assets/PeriodTracker-iOS-Web.zip --clobber
