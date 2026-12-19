@@ -52,10 +52,10 @@ jobs:
       - name: Upload APK to Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: latest-build
+          TAG: android-latest
         run: |
           APK_PATH=$(ls dist-assets/*.apk | head -n 1)
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Latest Build" --notes "Автосборка APK и Web PWA"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Android Latest" --notes "Автосборка APK"
           gh release upload "$TAG" "$APK_PATH" --clobber
 
   build-web:
@@ -87,16 +87,9 @@ jobs:
           zip -r dist-assets/PeriodTracker-iOS-Web.zip build/web
 
       - name: Upload Web ZIP to Release
-        needs: []
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: latest-build
+          TAG: web-latest
         run: |
-          for i in 1 2 3 4 5; do
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              break
-            fi
-            sleep 5
-          done
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Latest Build" --notes "Автосборка APK и Web PWA"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Web PWA Latest" --notes "Автосборка Web PWA"
           gh release upload "$TAG" dist-assets/PeriodTracker-iOS-Web.zip --clobber
