@@ -85,7 +85,7 @@ async def main(page: ft.Page):
     async def open_picker(e):
         await page.show_dialog(date_picker) if hasattr(page, "show_dialog") else page.open(date_picker)
 
-    add_btn = ft.ElevatedButton(
+    add_btn = ft.Button(
         "Отметить начало цикла",
         icon=ft.Icons.CALENDAR_MONTH,
         on_click=open_picker,
