@@ -6,18 +6,24 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/emulator
+          sudo apt-get clean
+          df -h
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Setup Java (required for Android build)
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
@@ -30,19 +36,39 @@ jobs:
           channel: 'stable'
 
       - name: Install Flet
-        run: pip install -r requirements.txt
+        run: pip install --no-cache-dir -r requirements.txt
 
       - name: Build Android APK
         run: flet build apk --yes
-
-      - name: Build Web PWA for iPhone
-        run: flet build web --yes
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: PeriodTracker-Android-APK
           path: build/apk/*.apk
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.0'
+          channel: 'stable'
+
+      - name: Install Flet
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Build Web PWA for iPhone
+        run: flet build web --yes
 
       - name: Upload Web PWA
         uses: actions/upload-artifact@v4
