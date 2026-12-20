@@ -86,36 +86,9 @@ jobs:
       - name: Build Web PWA
         run: flet build web --yes
 
-      - name: Fix base href for GitHub Pages
+      - name: Prepare PWA manifest
         run: |
-          REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          INDEX_FILE="build/web/index.html"
-          if [ -f "$INDEX_FILE" ]; then
-            python3 -c '
-import pathlib, sys
-p = pathlib.Path(sys.argv[1])
-repo = sys.argv[2]
-html = p.read_text(encoding="utf-8")
-target = f"/{repo}/"
-if "<base " in html:
-    import re
-    html = re.sub(r"<base[^>]*>", f"<base href=\"{target}\">", html, count=1)
-else:
-    html = html.replace("<head>", f"<head>\n  <base href=\"{target}\">", 1)
-p.write_text(html, encoding="utf-8")
-' "$INDEX_FILE" "$REPO_NAME"
-          fi
-          cat << 'EOF' > build/web/manifest.json
-{
-  "name": "Luna — Cycle Tracker",
-  "short_name": "Luna",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#FDF7FA",
-  "theme_color": "#DB2777"
-}
-EOF
+          printf '{"name":"Luna","short_name":"Luna","start_url":"./","scope":"./","display":"standalone","background_color":"#FDF7FA","theme_color":"#DB2777"}\n' > build/web/manifest.json
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -123,7 +96,7 @@ EOF
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'build/web'
+          path: build/web
 
       - name: Deploy to GitHub Pages
         id: deployment
