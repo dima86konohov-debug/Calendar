@@ -356,11 +356,17 @@ SYMPTOM_ADVICE = {
 
 MOOD_ADVICE = {
     "ru": {
-        "tired": "Если день тяжёлый — сними с себя лишние задачи и выспись.",
+        "great": "Отличное настроение! Используй этот заряд для любимых дел или прогулки.",
+        "good": "Хороший ровный день — поддержи его нормальной едой и короткими перерывами.",
+        "calm": "Спокойное состояние — идеально для неспешных дел, чтения или лёгкой йоги.",
+        "tired": "Если день тяжёлый — сними с себя лишние задачи и постарайся выспаться.",
         "sad": "Побудь мягче к себе сегодня: тепло, музыка или разговор с близким.",
         "irritable": "Короткая прогулка или глубокое дыхание 4-4-4 помогут разгрузить голову.",
     },
     "en": {
+        "great": "Great mood! Channel this spark into something you enjoy or a walk.",
+        "good": "A steady good day — keep it going with balanced meals and short breaks.",
+        "calm": "Calm energy — ideal for unhurried tasks, reading, or gentle yoga.",
         "tired": "If today feels heavy, lighten your to-do list and rest early.",
         "sad": "Be extra gentle with yourself: warmth, music, or calling a friend.",
         "irritable": "A short walk or box breathing (4-4-4) can quickly reset tension.",
@@ -898,25 +904,65 @@ async def main(page: ft.Page):
             "fertile_end": fertile_end,
         }
 
-    def get_daily_tip(m: dict, ci: dict) -> tuple[str, str, str]:
+    def get_daily_tip(m: dict, ci: dict) -> tuple[str, str, list[str]]:
         pk = m["phase_key"]
         pool = PHASE_TIPS[lang].get(pk, PHASE_TIPS[lang]["waiting"])
         day_seed = (m["cycle_day"] or datetime.now().day) - 1
         food_tip, move_tip = pool[day_seed % len(pool)]
 
-        support_lines = []
+        support_lines: list[str] = []
         for sk in ci["symptoms"]:
             if sk in SYMPTOM_ADVICE[lang]:
                 support_lines.append(SYMPTOM_ADVICE[lang][sk])
         if ci["mood"] in MOOD_ADVICE[lang]:
             support_lines.append(MOOD_ADVICE[lang][ci["mood"]])
+
+        en = ci["energy"]
+        if en in (1, 2):
+            support_lines.append(
+                "Энергия низкая: не перегружайся, сделай ставку на отдых и тёплую еду."
+                if lang == "ru"
+                else "Low energy: keep things light, prioritize rest and warm food."
+            )
+        elif en == 3:
+            support_lines.append(
+                "Энергия средняя: чередуй дела с короткими паузами по 5–10 минут."
+                if lang == "ru"
+                else "Steady energy: alternate tasks with short 5–10 minute breaks."
+            )
+        elif en in (4, 5):
+            support_lines.append(
+                "Высокая энергия: отличный момент для активности, спорта или важных задач."
+                if lang == "ru"
+                else "High energy: a great time for movement, workouts, or focus tasks."
+            )
+
+        w = ci["water"]
+        if 1 <= w <= 3:
+            support_lines.append(
+                "Воды пока мало — поставь стакан или бутылку рядом с собой."
+                if lang == "ru"
+                else "Low water so far — keep a glass or bottle within reach."
+            )
+        elif 4 <= w <= 7:
+            support_lines.append(
+                "Хороший темп по воде — ещё пара стаканов до дневной цели."
+                if lang == "ru"
+                else "Good hydration pace — a few more glasses to hit your goal."
+            )
+        elif w >= 8:
+            support_lines.append(
+                "Отличная гидратация! Дневная норма воды выполнена."
+                if lang == "ru"
+                else "Awesome hydration! You reached your daily water goal."
+            )
+
         if not support_lines and profile["age"] < 20 and m["has_data"]:
             support_lines.append(t("prof_age_teen"))
         elif not support_lines and profile["age"] >= 40 and m["has_data"]:
             support_lines.append(t("prof_age_40"))
 
-        support_tip = support_lines[0] if support_lines else ""
-        return food_tip, move_tip, support_tip
+        return food_tip, move_tip, support_lines
 
     def day_markers(target: datetime) -> set[str]:
         markers = set()
@@ -1559,7 +1605,7 @@ async def main(page: ft.Page):
 
         def rebuild_tip_ui():
             cur_ci = get_day_checkin(selected_day_str)
-            food_tip, move_tip, support_tip = get_daily_tip(m, cur_ci)
+            food_tip, move_tip, support_lines = get_daily_tip(m, cur_ci)
             rows = [
                 ft.Row(
                     [
@@ -1599,16 +1645,25 @@ async def main(page: ft.Page):
                     vertical_alignment=ft.CrossAxisAlignment.START,
                 ),
             ]
-            if support_tip:
+            if support_lines:
                 rows.append(
                     ft.Container(
-                        content=ft.Row(
+                        content=ft.Column(
                             [
-                                ft.Icon(ft.Icons.FAVORITE_OUTLINE, color=p["accent"], size=15),
-                                ft.Text(support_tip, size=12, color=p["text"], expand=True),
+                                ft.Text(t("tip_support"), size=11, weight=ft.FontWeight.W_600, color=p["accent"]),
+                                *[
+                                    ft.Row(
+                                        [
+                                            ft.Icon(ft.Icons.FAVORITE_OUTLINE, color=p["accent"], size=14),
+                                            ft.Text(line, size=12, color=p["text"], expand=True),
+                                        ],
+                                        spacing=8,
+                                        vertical_alignment=ft.CrossAxisAlignment.START,
+                                    )
+                                    for line in support_lines
+                                ],
                             ],
-                            spacing=8,
-                            vertical_alignment=ft.CrossAxisAlignment.START,
+                            spacing=6,
                         ),
                         padding=10,
                         bgcolor=p["accent_soft"],
