@@ -2623,8 +2623,7 @@ async def main(page: ft.Page):
             ],
         )
 
-        page.add(ft.SafeArea(content, bottom=False, expand=True))
-        page.update()
+        page.add(ft.SafeArea(content, avoid_intrusions_bottom=False, expand=True))
 
     render()
 
