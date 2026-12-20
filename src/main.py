@@ -375,12 +375,12 @@ I18N = {
         "tab_calendar": "Календарь",
         "tab_prep": "Закупки",
         "tab_settings": "Настройки",
-        "next_short": "След. цикл",
-        "avg_short": "Ср. цикл",
-        "dur_short": "Длительн.",
-        "reg_short": "Цикл",
+        "next_short": "Следующий цикл",
+        "avg_short": "Средний цикл",
+        "dur_short": "Длительность",
+        "reg_short": "Регулярность",
         "ovu_short": "Овуляция",
-        "fert_short": "Фертильн.",
+        "fert_short": "Фертильное окно",
         "days_short": "дн.",
         "day_of_cycle": "День {d}",
         "in_days": "Через {d} дн.",
@@ -1283,31 +1283,43 @@ async def main(page: ft.Page):
             margin=ft.Margin.only(top=70),
         )
 
-    def metric_tile(p: dict, icon, icon_bg: str, icon_color: str, title: str, value: str, val_size: int = 15):
+    def metric_tile(p: dict, icon, icon_bg: str, icon_color: str, title: str, value: str, val_size: int = 16):
         return ft.Container(
-            content=ft.Row(
+            content=ft.Column(
                 [
-                    ft.Container(
-                        content=ft.Icon(icon, size=18, color=icon_color),
-                        width=36,
-                        height=36,
-                        border_radius=12,
-                        bgcolor=icon_bg,
-                        alignment=ft.Alignment.CENTER,
-                    ),
-                    ft.Column(
+                    ft.Row(
                         [
-                            ft.Text(title, size=11, color=p["muted"], max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                            ft.Text(value, size=val_size, weight=ft.FontWeight.W_600, color=p["text"], max_lines=1),
+                            ft.Container(
+                                content=ft.Icon(icon, size=17, color=icon_color),
+                                width=32,
+                                height=32,
+                                border_radius=11,
+                                bgcolor=icon_bg,
+                                alignment=ft.Alignment.CENTER,
+                            ),
+                            ft.Text(
+                                value,
+                                size=val_size,
+                                weight=ft.FontWeight.BOLD,
+                                color=p["text"],
+                                expand=True,
+                                text_align=ft.TextAlign.RIGHT,
+                                max_lines=1,
+                            ),
                         ],
-                        spacing=1,
-                        expand=True,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=6,
+                    ),
+                    ft.Text(
+                        title,
+                        size=12,
+                        color=p["muted"],
+                        max_lines=2,
                     ),
                 ],
-                spacing=9,
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=8,
             ),
-            padding=ft.Padding.symmetric(horizontal=10, vertical=12),
+            padding=ft.Padding.symmetric(horizontal=13, vertical=12),
             bgcolor=p["surface"],
             border_radius=18,
             border=ft.Border.all(1, p["border"]),
@@ -1779,7 +1791,7 @@ async def main(page: ft.Page):
             n_lo = m["next_start"] - timedelta(days=2)
             n_hi = m["next_start"] + timedelta(days=2)
             next_val = f"{fmt_short(n_lo)}–{fmt_short(n_hi)}"
-        next_size = 12 if ("–" in next_val) else 15
+        next_size = 13 if ("–" in next_val) else 16
         avg_val = f"{m['avg_cycle']} {t('days_short')}"
 
         if show_fertility():
@@ -1792,7 +1804,7 @@ async def main(page: ft.Page):
             row2 = ft.Row(
                 [
                     metric_tile(p, ft.Icons.AUTO_AWESOME_OUTLINED, p["ovu"], p["ovu_text"], t("ovu_short"), ovu_val),
-                    metric_tile(p, ft.Icons.FAVORITE_OUTLINE, p["fertile"], p["accent"], t("fert_short"), fert_val, val_size=12),
+                    metric_tile(p, ft.Icons.FAVORITE_OUTLINE, p["fertile"], p["accent"], t("fert_short"), fert_val, val_size=13),
                 ],
                 spacing=10,
             )
@@ -1932,7 +1944,7 @@ async def main(page: ft.Page):
             expand=True,
         )
         
-def build_calendar():
+    def build_calendar():
         nonlocal view_month, selected_day_str
         p = palette()
 
