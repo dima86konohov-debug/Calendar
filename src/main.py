@@ -6,6 +6,7 @@ import flet as ft
 STORAGE_RECORDS = "cycle_records_v2"
 STORAGE_LANG = "cycle_lang_v1"
 STORAGE_THEME = "cycle_theme_v1"
+STORAGE_PALETTE = "cycle_palette_v1"
 STORAGE_PIN = "cycle_pin_v1"
 STORAGE_DISCREET = "cycle_discreet_v1"
 STORAGE_REMIND_DAYS = "cycle_remind_days_v1"
@@ -13,6 +14,231 @@ STORAGE_SUPPLIES = "cycle_supplies_v1"
 
 SYMPTOM_KEYS = ["cramps", "pms", "headache", "fatigue", "bloating", "mood"]
 FLOW_KEYS = ["light", "medium", "heavy"]
+
+PALETTE_ORDER = ["rose", "peach", "lavender", "sage", "cherry"]
+
+THEMES = {
+    "rose": {
+        "ru": "Роза",
+        "en": "Rose",
+        "day": {
+            "bg": "#FCF4F6",
+            "surface": "#FFFFFF",
+            "surface_alt": "#F9EAEF",
+            "border": "#EED8DF",
+            "text": "#3D2230",
+            "muted": "#8A6B78",
+            "accent": "#D97595",
+            "accent_soft": "#F9E2EA",
+            "hero_start": "#D46E90",
+            "hero_end": "#EB9AB2",
+            "period": "#DC6B89",
+            "pred": "#F9DCE5",
+            "pred_text": "#7D2E49",
+            "ovu": "#E5DCF8",
+            "ovu_text": "#4C357D",
+            "fertile": "#F1ECFC",
+            "nav_bg": "#FFFFFF",
+            "shadow": "#D97595",
+        },
+        "night": {
+            "bg": "#181116",
+            "surface": "#241920",
+            "surface_alt": "#31222C",
+            "border": "#422E3B",
+            "text": "#F7EBEF",
+            "muted": "#B69AA6",
+            "accent": "#EE95B2",
+            "accent_soft": "#3D2331",
+            "hero_start": "#5C2C43",
+            "hero_end": "#8A4665",
+            "period": "#E87A9A",
+            "pred": "#4F2739",
+            "pred_text": "#F9DCE5",
+            "ovu": "#6D54A3",
+            "ovu_text": "#F1ECFC",
+            "fertile": "#2E2542",
+            "nav_bg": "#1E151B",
+            "shadow": "#000000",
+        },
+    },
+    "peach": {
+        "ru": "Персик",
+        "en": "Peach",
+        "day": {
+            "bg": "#FFF7F2",
+            "surface": "#FFFFFF",
+            "surface_alt": "#FDEEE5",
+            "border": "#F2DDD0",
+            "text": "#452C22",
+            "muted": "#917265",
+            "accent": "#DF8668",
+            "accent_soft": "#FCE6DC",
+            "hero_start": "#DC7F62",
+            "hero_end": "#F2AE91",
+            "period": "#DC7162",
+            "pred": "#FCE2D7",
+            "pred_text": "#7E3A28",
+            "ovu": "#E6E0F5",
+            "ovu_text": "#4B3A73",
+            "fertile": "#F2EFFB",
+            "nav_bg": "#FFFFFF",
+            "shadow": "#DF8668",
+        },
+        "night": {
+            "bg": "#1A1310",
+            "surface": "#261C18",
+            "surface_alt": "#342620",
+            "border": "#47342C",
+            "text": "#F8EEE9",
+            "muted": "#BA9F93",
+            "accent": "#F1A68B",
+            "accent_soft": "#402820",
+            "hero_start": "#613528",
+            "hero_end": "#8F523E",
+            "period": "#E68273",
+            "pred": "#522D23",
+            "pred_text": "#FCE2D7",
+            "ovu": "#6A5B99",
+            "ovu_text": "#F2EFFB",
+            "fertile": "#2D273B",
+            "nav_bg": "#201714",
+            "shadow": "#000000",
+        },
+    },
+    "lavender": {
+        "ru": "Лаванда",
+        "en": "Lavender",
+        "day": {
+            "bg": "#F7F4FC",
+            "surface": "#FFFFFF",
+            "surface_alt": "#EEE8F9",
+            "border": "#E0D7F2",
+            "text": "#2F2547",
+            "muted": "#7A6D94",
+            "accent": "#9879D6",
+            "accent_soft": "#EBE2FA",
+            "hero_start": "#8C6CC9",
+            "hero_end": "#BA9FE8",
+            "period": "#D97496",
+            "pred": "#E7DEF8",
+            "pred_text": "#452E7A",
+            "ovu": "#F9E2EC",
+            "ovu_text": "#7D2E50",
+            "fertile": "#FBF0F5",
+            "nav_bg": "#FFFFFF",
+            "shadow": "#9879D6",
+        },
+        "night": {
+            "bg": "#14111C",
+            "surface": "#1F1A2B",
+            "surface_alt": "#2B243B",
+            "border": "#3A3150",
+            "text": "#F1ECF9",
+            "muted": "#A698C2",
+            "accent": "#BAA0EE",
+            "accent_soft": "#302447",
+            "hero_start": "#43316B",
+            "hero_end": "#6B4F9E",
+            "period": "#E283A4",
+            "pred": "#3B2D59",
+            "pred_text": "#E7DEF8",
+            "ovu": "#854566",
+            "ovu_text": "#F9E2EC",
+            "fertile": "#382433",
+            "nav_bg": "#191524",
+            "shadow": "#000000",
+        },
+    },
+    "sage": {
+        "ru": "Шалфей",
+        "en": "Sage",
+        "day": {
+            "bg": "#F3F8F6",
+            "surface": "#FFFFFF",
+            "surface_alt": "#E5F1EC",
+            "border": "#D1E3DC",
+            "text": "#233A33",
+            "muted": "#67827A",
+            "accent": "#66A38E",
+            "accent_soft": "#DDF0E9",
+            "hero_start": "#5B9783",
+            "hero_end": "#8DC2B0",
+            "period": "#DC7A88",
+            "pred": "#F6DEE2",
+            "pred_text": "#78323D",
+            "ovu": "#DFE9F7",
+            "ovu_text": "#2C4C78",
+            "fertile": "#EDF3FB",
+            "nav_bg": "#FFFFFF",
+            "shadow": "#66A38E",
+        },
+        "night": {
+            "bg": "#101715",
+            "surface": "#192420",
+            "surface_alt": "#23322D",
+            "border": "#31453E",
+            "text": "#EBF4F1",
+            "muted": "#93ADA4",
+            "accent": "#88C9B2",
+            "accent_soft": "#213830",
+            "hero_start": "#2B5246",
+            "hero_end": "#467D6C",
+            "period": "#E58B98",
+            "pred": "#472C31",
+            "pred_text": "#F6DEE2",
+            "ovu": "#435F82",
+            "ovu_text": "#DFE9F7",
+            "fertile": "#22303D",
+            "nav_bg": "#141D1A",
+            "shadow": "#000000",
+        },
+    },
+    "cherry": {
+        "ru": "Сакура",
+        "en": "Blossom",
+        "day": {
+            "bg": "#FEF5F8",
+            "surface": "#FFFFFF",
+            "surface_alt": "#FCE8F0",
+            "border": "#F3D3E1",
+            "text": "#452132",
+            "muted": "#8F6578",
+            "accent": "#E66D92",
+            "accent_soft": "#FCE0EA",
+            "hero_start": "#DF668C",
+            "hero_end": "#F7A1BB",
+            "period": "#E35F82",
+            "pred": "#FBD9E5",
+            "pred_text": "#852848",
+            "ovu": "#E9DDF8",
+            "ovu_text": "#50317A",
+            "fertile": "#F3ECFC",
+            "nav_bg": "#FFFFFF",
+            "shadow": "#E66D92",
+        },
+        "night": {
+            "bg": "#181015",
+            "surface": "#251820",
+            "surface_alt": "#33212C",
+            "border": "#462E3D",
+            "text": "#F8EAF1",
+            "muted": "#B895A6",
+            "accent": "#F593B2",
+            "accent_soft": "#402132",
+            "hero_start": "#612945",
+            "hero_end": "#944369",
+            "period": "#ED789A",
+            "pred": "#52253A",
+            "pred_text": "#FBD9E5",
+            "ovu": "#6D519E",
+            "ovu_text": "#E9DDF8",
+            "fertile": "#2F2440",
+            "nav_bg": "#1E141A",
+            "shadow": "#000000",
+        },
+    },
+}
 
 DEFAULT_SUPPLIES = [
     {"id": "pads", "ru": "Прокладки / тампоны", "en": "Pads / tampons", "done": False},
@@ -25,7 +251,6 @@ I18N = {
     "ru": {
         "app_name": "Луна",
         "discreet_name": "Заметки",
-        "tagline": "Трекер цикла и самочувствия",
         "tab_today": "Сегодня",
         "tab_calendar": "Календарь",
         "tab_prep": "Закупки",
@@ -34,20 +259,20 @@ I18N = {
         "avg_cycle": "Средний цикл",
         "avg_period": "Длительность",
         "days_short": "дн.",
+        "day_of_cycle": "День {d}",
         "in_days": "Через {d} дн.",
         "today_expected": "Ожидается сегодня",
         "delayed_days": "Задержка {d} дн.",
-        "no_data": "Нет данных",
-        "add_first": "Отметьте начало цикла, чтобы включить прогноз",
+        "upcoming": "Скоро старт",
+        "welcome_title": "Привет!",
+        "welcome_sub": "Отметь первый день\nдля прогноза",
         "ovulation": "Овуляция",
         "fertile": "Фертильное окно",
         "log_btn": "Отметить цикл и симптомы",
         "history": "История",
-        "empty_history": "Записей пока нет. Добавьте первую дату.",
-        "edit": "Изменить",
+        "empty_history": "Здесь появятся твои записи и заметки о самочувствии.",
         "save": "Сохранить",
         "cancel": "Отмена",
-        "delete": "Удалить",
         "start_date": "Начало",
         "duration": "Длительность",
         "flow": "Выделения",
@@ -55,22 +280,21 @@ I18N = {
         "note": "Заметка",
         "today": "Сегодня",
         "yesterday": "Вчера",
-        "pick_date": "Выберите дату",
         "phase_menstruation": "Менструация",
-        "phase_menstruation_desc": "День {day} из ~{len}. Больше отдыха и тепла.",
+        "phase_menstruation_desc": "День {day} из ~{len}. Больше отдыха, тепла и воды.",
         "phase_fertile": "Окно фертильности",
-        "phase_fertile_desc": "Пик овуляции около {date}.",
+        "phase_fertile_desc": "Пик овуляции ожидается около {date}.",
         "phase_follicular": "Фолликулярная фаза",
-        "phase_follicular_desc": "Обычно выше энергия и фокус.",
+        "phase_follicular_desc": "Обычно сейчас больше энергии, лёгкости и фокуса.",
         "phase_luteal": "Лютеиновая фаза",
-        "phase_luteal_desc": "Возможны ПМС, отёки и усталость.",
+        "phase_luteal_desc": "Хорошее время для заботы о себе — возможны ПМС и усталость.",
         "phase_delay": "Возможная задержка",
-        "phase_delay_desc": "Ожидалось {date}.",
-        "phase_waiting": "Ожидание данных",
-        "phase_waiting_desc": "Добавьте дату начала цикла.",
+        "phase_delay_desc": "Прогноз был на {date}. Прислушайся к себе.",
+        "phase_waiting": "Готова к прогнозу",
+        "phase_waiting_desc": "Добавь дату начала цикла — я рассчитаю фазы и овуляцию.",
         "reg_stable": "Стабильный",
-        "reg_few": "Мало данных",
-        "reg_spread": "Разброс {d} дн.",
+        "reg_few": "Новый цикл",
+        "reg_spread": "±{d} дн.",
         "flow_light": "Лёгкие",
         "flow_medium": "Умеренные",
         "flow_heavy": "Обильные",
@@ -82,21 +306,24 @@ I18N = {
         "sym_mood": "Настроение",
         "prep_title": "Напоминания и закупки",
         "remind_banner_soon": "Через {d} дн. прогноз цикла — пора пополнить запасы!",
-        "remind_banner_ok": "До следующего цикла {d} дн. Напоминание сработает за {r} дн.",
+        "remind_banner_ok": "До следующего цикла {d} дн. Напомню за {r} дн.",
+        "remind_empty": "Отметь дату цикла, чтобы включить отсчёт напоминаний.",
         "remind_days_label": "Напоминать за (дней)",
         "add_item": "Добавить пункт...",
         "add": "Добавить",
         "reset_checks": "Сбросить отметки",
-        "appearance": "Оформление и язык",
-        "theme_label": "Тема",
+        "appearance": "Оформление",
+        "palette_label": "Цветовая тема",
+        "mode_label": "Режим",
         "theme_day": "День",
         "theme_night": "Ночь",
+        "theme_changed": "Тема: {name}",
         "lang_label": "Язык / Language",
         "privacy": "Приватность",
         "discreet_switch": "Скрытое название («Заметки»)",
         "pin_label": "PIN-код (пусто — выкл.)",
         "unlock_title": "Вход по PIN",
-        "unlock_sub": "Локальное хранилище на устройстве",
+        "unlock_sub": "Данные хранятся только на устройстве",
         "unlock_btn": "Открыть",
         "wrong_pin": "Неверный PIN",
         "backup": "Резервная копия (JSON)",
@@ -107,7 +334,14 @@ I18N = {
             "", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
             "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
         ],
+        "months_gen": [
+            "", "января", "февраля", "марта", "апреля", "мая", "июня",
+            "июля", "августа", "сентября", "октября", "ноября", "декабря",
+        ],
         "weekdays": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+        "weekdays_full": [
+            "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"
+        ],
         "legend_period": "Цикл",
         "legend_pred": "Прогноз",
         "legend_ovu": "Овуляция",
@@ -116,7 +350,6 @@ I18N = {
     "en": {
         "app_name": "Luna",
         "discreet_name": "Notes",
-        "tagline": "Cycle & wellness tracker",
         "tab_today": "Today",
         "tab_calendar": "Calendar",
         "tab_prep": "Prep",
@@ -125,20 +358,20 @@ I18N = {
         "avg_cycle": "Avg cycle",
         "avg_period": "Length",
         "days_short": "d",
+        "day_of_cycle": "Day {d}",
         "in_days": "In {d} d",
         "today_expected": "Expected today",
         "delayed_days": "{d} d late",
-        "no_data": "No data",
-        "add_first": "Log a period start date to unlock forecast",
+        "upcoming": "Starting soon",
+        "welcome_title": "Hello!",
+        "welcome_sub": "Log your first day\nfor forecast",
         "ovulation": "Ovulation",
         "fertile": "Fertile window",
         "log_btn": "Log cycle & symptoms",
         "history": "History",
-        "empty_history": "No entries yet. Add your first date.",
-        "edit": "Edit",
+        "empty_history": "Your cycle entries and wellness notes will appear here.",
         "save": "Save",
         "cancel": "Cancel",
-        "delete": "Delete",
         "start_date": "Start",
         "duration": "Duration",
         "flow": "Flow",
@@ -146,22 +379,21 @@ I18N = {
         "note": "Note",
         "today": "Today",
         "yesterday": "Yesterday",
-        "pick_date": "Pick a date",
         "phase_menstruation": "Menstruation",
-        "phase_menstruation_desc": "Day {day} of ~{len}. Rest and stay warm.",
+        "phase_menstruation_desc": "Day {day} of ~{len}. Rest, warmth, and hydration.",
         "phase_fertile": "Fertile window",
-        "phase_fertile_desc": "Ovulation peak around {date}.",
+        "phase_fertile_desc": "Ovulation peak is expected around {date}.",
         "phase_follicular": "Follicular phase",
-        "phase_follicular_desc": "Energy and focus are often higher.",
+        "phase_follicular_desc": "Energy, lightness, and focus are often higher.",
         "phase_luteal": "Luteal phase",
-        "phase_luteal_desc": "PMS, bloating, or fatigue may appear.",
+        "phase_luteal_desc": "A gentle time for self-care — PMS or fatigue may appear.",
         "phase_delay": "Possible delay",
-        "phase_delay_desc": "Expected on {date}.",
-        "phase_waiting": "Waiting for data",
-        "phase_waiting_desc": "Add a cycle start date.",
+        "phase_delay_desc": "Expected on {date}. Listen to your body.",
+        "phase_waiting": "Ready for forecast",
+        "phase_waiting_desc": "Add a cycle start date to unlock phases and ovulation.",
         "reg_stable": "Regular",
-        "reg_few": "Few entries",
-        "reg_spread": "±{d} d spread",
+        "reg_few": "New cycle",
+        "reg_spread": "±{d} d",
         "flow_light": "Light",
         "flow_medium": "Medium",
         "flow_heavy": "Heavy",
@@ -174,14 +406,17 @@ I18N = {
         "prep_title": "Reminders & supplies",
         "remind_banner_soon": "Period forecast in {d} d — time to restock!",
         "remind_banner_ok": "Next period in {d} d. Reminder set for {r} d before.",
+        "remind_empty": "Log a cycle date to enable reminder countdown.",
         "remind_days_label": "Remind before (days)",
         "add_item": "Add item...",
         "add": "Add",
         "reset_checks": "Reset checks",
-        "appearance": "Appearance & language",
-        "theme_label": "Theme",
+        "appearance": "Appearance",
+        "palette_label": "Color theme",
+        "mode_label": "Mode",
         "theme_day": "Day",
         "theme_night": "Night",
+        "theme_changed": "Theme: {name}",
         "lang_label": "Language / Язык",
         "privacy": "Privacy",
         "discreet_switch": "Discreet title («Notes»)",
@@ -198,7 +433,14 @@ I18N = {
             "", "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December",
         ],
+        "months_gen": [
+            "", "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        ],
         "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "weekdays_full": [
+            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+        ],
         "legend_period": "Period",
         "legend_pred": "Forecast",
         "legend_ovu": "Ovulation",
@@ -213,6 +455,10 @@ def parse_date(s: str) -> datetime:
 
 def fmt_date(dt: datetime) -> str:
     return dt.strftime("%d.%m.%Y")
+
+
+def fmt_short(dt: datetime) -> str:
+    return dt.strftime("%d.%m")
 
 
 def normalize_records(raw_data) -> list[dict]:
@@ -257,44 +503,6 @@ def normalize_supplies(raw_data) -> list[dict]:
     return out
 
 
-def get_palette(is_night: bool) -> dict:
-    if is_night:
-        return {
-            "bg": "#110D14",
-            "surface": "#1B1521",
-            "surface_alt": "#261D30",
-            "border": "#332640",
-            "text": "#F9FAFB",
-            "muted": "#A197AD",
-            "accent": "#F472B6",
-            "accent_soft": "#3B1830",
-            "hero_start": "#4C1D4B",
-            "hero_end": "#831843",
-            "period": "#FB7185",
-            "pred": "#5C2438",
-            "ovu": "#7C3AED",
-            "fertile": "#2E1F47",
-            "nav_bg": "#16101B",
-        }
-    return {
-        "bg": "#FDF7FA",
-        "surface": "#FFFFFF",
-        "surface_alt": "#FFF1F6",
-        "border": "#F3DCE7",
-        "text": "#18181B",
-        "muted": "#6B7280",
-        "accent": "#DB2777",
-        "accent_soft": "#FCE7F3",
-        "hero_start": "#BE185D",
-        "hero_end": "#EC4899",
-        "period": "#F43F5E",
-        "pred": "#FECDD3",
-        "ovu": "#DDD6FE",
-        "fertile": "#EDE9FE",
-        "nav_bg": "#FFFFFF",
-    }
-
-
 async def main(page: ft.Page):
     prefs = ft.SharedPreferences()
 
@@ -303,6 +511,11 @@ async def main(page: ft.Page):
     if lang not in I18N:
         lang = "ru"
     theme_mode_key = (await prefs.get(STORAGE_THEME)) or "day"
+    if theme_mode_key not in ("day", "night"):
+        theme_mode_key = "day"
+    palette_key = (await prefs.get(STORAGE_PALETTE)) or "rose"
+    if palette_key not in THEMES:
+        palette_key = "rose"
     pin_code = str((await prefs.get(STORAGE_PIN)) or "")
     discreet_mode = (await prefs.get(STORAGE_DISCREET)) == "1"
     raw_remind = await prefs.get(STORAGE_REMIND_DAYS)
@@ -325,10 +538,20 @@ async def main(page: ft.Page):
         return val.format(**kwargs) if kwargs else val
 
     def palette() -> dict:
-        return get_palette(theme_mode_key == "night")
+        return THEMES[palette_key][theme_mode_key]
+
+    def card_shadow(p: dict, opacity: float = 0.08, blur: int = 16, dy: int = 6):
+        return ft.BoxShadow(
+            spread_radius=0,
+            blur_radius=blur,
+            color=ft.Colors.with_opacity(opacity if theme_mode_key == "day" else 0.28, p["shadow"]),
+            offset=ft.Offset(0, dy),
+        )
 
     def sync_page_meta():
         p = palette()
+        page.theme = ft.Theme(color_scheme_seed=p["accent"])
+        page.dark_theme = ft.Theme(color_scheme_seed=p["accent"])
         page.theme_mode = ft.ThemeMode.DARK if theme_mode_key == "night" else ft.ThemeMode.LIGHT
         page.bgcolor = p["bg"]
         page.title = t("discreet_name") if discreet_mode else t("app_name")
@@ -346,10 +569,13 @@ async def main(page: ft.Page):
         if not records:
             return {
                 "has_data": False,
+                "cycle_day": None,
+                "progress": 0.0,
                 "avg_cycle": 28,
                 "avg_period": 5,
                 "regularity": t("reg_few"),
                 "phase": t("phase_waiting"),
+                "phase_key": "waiting",
                 "phase_desc": t("phase_waiting_desc"),
                 "next_start": None,
                 "days_left": None,
@@ -383,28 +609,46 @@ async def main(page: ft.Page):
         cycle_day = (today - last_start).days + 1
         days_left = (next_start - today).days
 
-        if 1 <= cycle_day <= avg_period:
+        if cycle_day < 1:
+            phase_key = "waiting"
+            phase = t("upcoming")
+            desc = t("phase_waiting_desc")
+            progress = 0.0
+        elif 1 <= cycle_day <= avg_period:
+            phase_key = "menstruation"
             phase = t("phase_menstruation")
             desc = t("phase_menstruation_desc", day=cycle_day, len=avg_period)
+            progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
         elif fertile_start <= today <= fertile_end:
+            phase_key = "fertile"
             phase = t("phase_fertile")
             desc = t("phase_fertile_desc", date=fmt_date(ovulation))
+            progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
         elif cycle_day < (avg_cycle - 14):
+            phase_key = "follicular"
             phase = t("phase_follicular")
             desc = t("phase_follicular_desc")
+            progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
         elif cycle_day > avg_cycle:
+            phase_key = "delay"
             phase = t("phase_delay")
             desc = t("phase_delay_desc", date=fmt_date(next_start))
+            progress = 1.0
         else:
+            phase_key = "luteal"
             phase = t("phase_luteal")
             desc = t("phase_luteal_desc")
+            progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
 
         return {
             "has_data": True,
+            "cycle_day": cycle_day,
+            "progress": progress,
             "avg_cycle": avg_cycle,
             "avg_period": avg_period,
             "regularity": regularity,
             "phase": phase,
+            "phase_key": phase_key,
             "phase_desc": desc,
             "next_start": next_start,
             "days_left": days_left,
@@ -455,10 +699,10 @@ async def main(page: ft.Page):
             multiline=True,
             min_lines=2,
             max_lines=3,
-            border_radius=12,
+            border_radius=14,
         )
-        date_btn_text = ft.Text(fmt_date(parse_date(state["start"])), weight=ft.FontWeight.W_600)
-        days_text = ft.Text(f"{state['days']} {t('days_short')}", weight=ft.FontWeight.BOLD)
+        date_btn_text = ft.Text(fmt_date(parse_date(state["start"])), weight=ft.FontWeight.W_600, color=p["accent"])
+        days_text = ft.Text(f"{state['days']} {t('days_short')}", weight=ft.FontWeight.BOLD, color=p["text"])
         flow_row = ft.Row(spacing=6, wrap=True)
         sym_row = ft.Row(spacing=6, wrap=True)
         picker_box = ft.Container(
@@ -498,7 +742,7 @@ async def main(page: ft.Page):
                             ),
                             height=32,
                             expand=True,
-                            border_radius=8,
+                            border_radius=9,
                             bgcolor=p["accent"] if is_sel else "transparent",
                             alignment=ft.Alignment.CENTER,
                             on_click=pick_day,
@@ -532,7 +776,12 @@ async def main(page: ft.Page):
                     ft.Row(
                         [
                             ft.IconButton(ft.Icons.CHEVRON_LEFT, icon_size=18, on_click=lambda e: shift_month(-1)),
-                            ft.Text(f"{t('months')[m_dt.month]} {m_dt.year}", size=13, weight=ft.FontWeight.BOLD, color=p["text"]),
+                            ft.Text(
+                                f"{t('months')[m_dt.month]} {m_dt.year}",
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                                color=p["text"],
+                            ),
                             ft.IconButton(ft.Icons.CHEVRON_RIGHT, icon_size=18, on_click=lambda e: shift_month(1)),
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -644,16 +893,17 @@ async def main(page: ft.Page):
         dlg = ft.AlertDialog(
             modal=True,
             bgcolor=p["surface"],
-            title=ft.Text(t("log_btn")),
+            title=ft.Text(t("log_btn"), color=p["text"], weight=ft.FontWeight.BOLD, size=18),
             content=ft.Column(
                 [
                     ft.Row(
                         [
-                            ft.Text(t("start_date"), color=p["muted"]),
+                            ft.Text(t("start_date"), color=p["muted"], expand=True),
                             ft.TextButton(
                                 content=ft.Row(
-                                    [ft.Icon(ft.Icons.CALENDAR_MONTH, size=16), date_btn_text],
+                                    [ft.Icon(ft.Icons.CALENDAR_MONTH, size=16, color=p["accent"]), date_btn_text],
                                     spacing=6,
+                                    tight=True,
                                 ),
                                 on_click=toggle_picker,
                             ),
@@ -663,14 +913,15 @@ async def main(page: ft.Page):
                     picker_box,
                     ft.Row(
                         [
-                            ft.Text(t("duration"), color=p["muted"]),
+                            ft.Text(t("duration"), color=p["muted"], expand=True),
                             ft.Row(
                                 [
-                                    ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, on_click=lambda e: step_days(-1)),
+                                    ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_color=p["accent"], on_click=lambda e: step_days(-1)),
                                     days_text,
-                                    ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, on_click=lambda e: step_days(1)),
+                                    ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_color=p["accent"], on_click=lambda e: step_days(1)),
                                 ],
                                 spacing=0,
+                                tight=True,
                             ),
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -690,11 +941,24 @@ async def main(page: ft.Page):
                 ft.Button(
                     t("save"),
                     on_click=do_save,
-                    style=ft.ButtonStyle(bgcolor=p["accent"], color="#FFFFFF"),
+                    style=ft.ButtonStyle(
+                        bgcolor=p["accent"],
+                        color="#FFFFFF",
+                        shape=ft.RoundedRectangleBorder(radius=14),
+                    ),
                 ),
             ],
         )
         page.show_dialog(dlg)
+
+    async def cycle_palette(e):
+        nonlocal palette_key
+        idx = PALETTE_ORDER.index(palette_key) if palette_key in PALETTE_ORDER else 0
+        palette_key = PALETTE_ORDER[(idx + 1) % len(PALETTE_ORDER)]
+        await prefs.set(STORAGE_PALETTE, palette_key)
+        render()
+        theme_name = THEMES[palette_key][lang]
+        page.show_dialog(ft.SnackBar(ft.Text(t("theme_changed", name=theme_name))))
 
     # --- Экран PIN ---
     def build_lock():
@@ -707,7 +971,7 @@ async def main(page: ft.Page):
             max_length=6,
             border_radius=14,
         )
-        err = ft.Text("", size=12, color="#EF4444")
+        err = ft.Text("", size=12, color="#E05263")
 
         def unlock_cb(e):
             nonlocal unlocked
@@ -723,14 +987,19 @@ async def main(page: ft.Page):
                 [
                     ft.Container(
                         content=ft.Icon(ft.Icons.LOCK_OUTLINE, size=34, color="#FFFFFF"),
-                        width=72,
-                        height=72,
-                        border_radius=24,
-                        bgcolor=p["accent"],
+                        width=76,
+                        height=76,
+                        border_radius=26,
+                        gradient=ft.LinearGradient(
+                            begin=ft.Alignment.TOP_LEFT,
+                            end=ft.Alignment.BOTTOM_RIGHT,
+                            colors=[p["hero_start"], p["hero_end"]],
+                        ),
                         alignment=ft.Alignment.CENTER,
+                        shadow=card_shadow(p, 0.25, 18, 8),
                     ),
                     ft.Text(t("unlock_title"), size=22, weight=ft.FontWeight.BOLD, color=p["text"]),
-                    ft.Text(t("unlock_sub"), size=13, color=p["muted"]),
+                    ft.Text(t("unlock_sub"), size=13, color=p["muted"], text_align=ft.TextAlign.CENTER),
                     pin_field,
                     err,
                     ft.Button(
@@ -739,36 +1008,305 @@ async def main(page: ft.Page):
                         style=ft.ButtonStyle(
                             bgcolor=p["accent"],
                             color="#FFFFFF",
-                            padding=ft.Padding.symmetric(horizontal=28, vertical=12),
+                            padding=ft.Padding.symmetric(horizontal=32, vertical=14),
+                            shape=ft.RoundedRectangleBorder(radius=18),
                         ),
                     ),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=12,
+                spacing=14,
             ),
             padding=32,
             margin=ft.Margin.only(top=70),
         )
 
+    # --- Мини-карточка метрики с иконкой ---
+    def metric_tile(p: dict, icon, icon_bg: str, icon_color: str, title: str, value: str):
+        return ft.Container(
+            content=ft.Row(
+                [
+                    ft.Container(
+                        content=ft.Icon(icon, size=18, color=icon_color),
+                        width=38,
+                        height=38,
+                        border_radius=13,
+                        bgcolor=icon_bg,
+                        alignment=ft.Alignment.CENTER,
+                    ),
+                    ft.Column(
+                        [
+                            ft.Text(title, size=11, color=p["muted"], max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                            ft.Text(value, size=15, weight=ft.FontWeight.W_600, color=p["text"], max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                        ],
+                        spacing=1,
+                        expand=True,
+                    ),
+                ],
+                spacing=10,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            padding=12,
+            bgcolor=p["surface"],
+            border_radius=18,
+            border=ft.Border.all(1, p["border"]),
+            shadow=card_shadow(p, 0.06, 12, 4),
+            expand=True,
+        )
+
     # --- Вкладка 0: Сегодня ---
     def build_today():
+        nonlocal selected_day_str
         p = palette()
         m = get_metrics()
-        next_str = fmt_date(m["next_start"]) if m["next_start"] else t("no_data")
-        if m["days_left"] is None:
-            sub_str = t("add_first")
-        elif m["days_left"] > 0:
-            sub_str = t("in_days", d=m["days_left"])
-        elif m["days_left"] == 0:
-            sub_str = t("today_expected")
-        else:
-            sub_str = t("delayed_days", d=abs(m["days_left"]))
+        today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        date_line = f"{t('weekdays_full')[today.weekday()]}, {today.day} {t('months_gen')[today.month]}"
 
-        ovu_str = fmt_date(m["ovulation"]) if m["ovulation"] else "—"
-        fertile_str = (
-            f"{m['fertile_start'].strftime('%d.%m')} – {m['fertile_end'].strftime('%d.%m')}"
-            if m["fertile_start"]
-            else "—"
+        # Полоска текущей недели
+        monday = today - timedelta(days=today.weekday())
+        week_cells = []
+        for i in range(7):
+            d_dt = monday + timedelta(days=i)
+            ds = d_dt.strftime("%Y-%m-%d")
+            is_today = d_dt.date() == today.date()
+            markers = day_markers(d_dt)
+            dot_color = "transparent"
+            if "period" in markers:
+                dot_color = "#FFFFFF" if is_today else p["period"]
+            elif "ovu" in markers:
+                dot_color = "#FFFFFF" if is_today else p["ovu_text"]
+            elif "pred" in markers:
+                dot_color = "#FFFFFF" if is_today else p["accent"]
+            elif "fertile" in markers:
+                dot_color = "#FFFFFF" if is_today else p["muted"]
+
+            def tap_week_day(e, key=ds):
+                nonlocal selected_day_str
+                selected_day_str = key
+                open_record_sheet()
+
+            week_cells.append(
+                ft.Container(
+                    content=ft.Column(
+                        [
+                            ft.Text(
+                                t("weekdays")[i],
+                                size=10,
+                                weight=ft.FontWeight.W_600 if is_today else ft.FontWeight.NORMAL,
+                                color="#FFFFFF" if is_today else ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
+                            ),
+                            ft.Text(
+                                str(d_dt.day),
+                                size=14,
+                                weight=ft.FontWeight.BOLD,
+                                color="#FFFFFF",
+                            ),
+                            ft.Container(
+                                width=5,
+                                height=5,
+                                border_radius=3,
+                                bgcolor=dot_color,
+                            ),
+                        ],
+                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=2,
+                    ),
+                    expand=True,
+                    padding=ft.Padding.symmetric(vertical=7),
+                    border_radius=14,
+                    bgcolor=ft.Colors.with_opacity(0.28, ft.Colors.WHITE) if is_today else "transparent",
+                    border=(
+                        ft.Border.all(1, ft.Colors.with_opacity(0.55, ft.Colors.WHITE))
+                        if is_today
+                        else None
+                    ),
+                    on_click=tap_week_day,
+                )
+            )
+
+        hero = ft.Container(
+            content=ft.Column(
+                [
+                    ft.Row(
+                        [
+                            ft.Column(
+                                [
+                                    ft.Text(page.title, size=26, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+                                    ft.Text(
+                                        date_line,
+                                        size=12,
+                                        color=ft.Colors.with_opacity(0.9, ft.Colors.WHITE),
+                                    ),
+                                ],
+                                spacing=2,
+                                expand=True,
+                            ),
+                            ft.Container(
+                                content=ft.Text(
+                                    m["regularity"],
+                                    size=11,
+                                    weight=ft.FontWeight.W_600,
+                                    color="#FFFFFF",
+                                ),
+                                padding=ft.Padding.symmetric(horizontal=11, vertical=6),
+                                bgcolor=ft.Colors.with_opacity(0.22, ft.Colors.WHITE),
+                                border_radius=20,
+                                border=ft.Border.all(1, ft.Colors.with_opacity(0.32, ft.Colors.WHITE)),
+                            ),
+                            ft.IconButton(
+                                icon=ft.Icons.PALETTE_OUTLINED,
+                                icon_color="#FFFFFF",
+                                icon_size=21,
+                                tooltip=t("palette_label"),
+                                on_click=cycle_palette,
+                            ),
+                        ],
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=6,
+                    ),
+                    ft.Row(week_cells, spacing=4),
+                ],
+                spacing=14,
+            ),
+            padding=ft.Padding.only(left=20, right=14, top=18, bottom=20),
+            gradient=ft.LinearGradient(
+                begin=ft.Alignment.TOP_LEFT,
+                end=ft.Alignment.BOTTOM_RIGHT,
+                colors=[p["hero_start"], p["hero_end"]],
+            ),
+            border_radius=ft.BorderRadius.only(bottom_left=30, bottom_right=30),
+            shadow=card_shadow(p, 0.22, 20, 8),
+        )
+
+        # Круглое кольцо цикла
+        ring_color = p["period"] if m["phase_key"] == "menstruation" else p["accent"]
+        if not m["has_data"]:
+            ring_center = ft.Column(
+                [
+                    ft.Container(
+                        content=ft.Icon(ft.Icons.SPA_OUTLINED, size=26, color=p["accent"]),
+                        width=46,
+                        height=46,
+                        border_radius=23,
+                        bgcolor=p["accent_soft"],
+                        alignment=ft.Alignment.CENTER,
+                    ),
+                    ft.Text(t("welcome_title"), size=20, weight=ft.FontWeight.BOLD, color=p["text"]),
+                    ft.Text(
+                        t("welcome_sub"),
+                        size=12,
+                        color=p["muted"],
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                alignment=ft.MainAxisAlignment.CENTER,
+                spacing=5,
+                tight=True,
+            )
+            ring_value = 0.0
+        else:
+            if m["cycle_day"] < 1:
+                main_lbl = t("upcoming")
+                sub_lbl = fmt_date(parse_date(records[0]["start"]))
+            else:
+                main_lbl = t("day_of_cycle", d=m["cycle_day"])
+                if m["days_left"] > 0:
+                    sub_lbl = t("in_days", d=m["days_left"])
+                elif m["days_left"] == 0:
+                    sub_lbl = t("today_expected")
+                else:
+                    sub_lbl = t("delayed_days", d=abs(m["days_left"]))
+
+            ring_center = ft.Column(
+                [
+                    ft.Container(
+                        content=ft.Text(
+                            m["phase"],
+                            size=11,
+                            weight=ft.FontWeight.W_600,
+                            color=ring_color,
+                            max_lines=1,
+                            overflow=ft.TextOverflow.ELLIPSIS,
+                        ),
+                        padding=ft.Padding.symmetric(horizontal=10, vertical=3),
+                        bgcolor=p["accent_soft"],
+                        border_radius=12,
+                    ),
+                    ft.Text(main_lbl, size=28, weight=ft.FontWeight.BOLD, color=p["text"]),
+                    ft.Text(
+                        sub_lbl,
+                        size=12,
+                        weight=ft.FontWeight.W_600,
+                        color=p["muted"],
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                alignment=ft.MainAxisAlignment.CENTER,
+                spacing=4,
+                tight=True,
+            )
+            ring_value = m["progress"]
+
+        cycle_card = ft.Container(
+            content=ft.Column(
+                [
+                    ft.Stack(
+                        [
+                            ft.ProgressRing(
+                                value=ring_value,
+                                width=192,
+                                height=192,
+                                stroke_width=14,
+                                color=ring_color,
+                                bgcolor=p["surface_alt"],
+                                stroke_cap=ft.StrokeCap.ROUND,
+                                year_2023=True,
+                            ),
+                            ft.Container(
+                                width=192,
+                                height=192,
+                                alignment=ft.Alignment.CENTER,
+                                padding=ft.Padding.all(20),
+                                content=ring_center,
+                            ),
+                        ],
+                        width=192,
+                        height=192,
+                    ),
+                    ft.Text(
+                        m["phase_desc"],
+                        size=13,
+                        color=p["muted"],
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=12,
+            ),
+            padding=ft.Padding.symmetric(horizontal=16, vertical=20),
+            bgcolor=p["surface"],
+            border_radius=26,
+            border=ft.Border.all(1, p["border"]),
+            shadow=card_shadow(p, 0.08, 18, 6),
+        )
+
+        cta = ft.Button(
+            content=ft.Row(
+                [
+                    ft.Icon(ft.Icons.ADD, color="#FFFFFF", size=20),
+                    ft.Text(t("log_btn"), size=15, weight=ft.FontWeight.W_600, color="#FFFFFF"),
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+                spacing=8,
+            ),
+            on_click=lambda e: open_record_sheet(),
+            style=ft.ButtonStyle(
+                bgcolor=p["accent"],
+                padding=ft.Padding.symmetric(vertical=15),
+                shape=ft.RoundedRectangleBorder(radius=20),
+                elevation=2,
+            ),
         )
 
         reminder_banner = None
@@ -789,132 +1327,37 @@ async def main(page: ft.Page):
                 ),
                 padding=12,
                 bgcolor=p["accent_soft"],
-                border_radius=16,
+                border_radius=18,
                 border=ft.Border.all(1, p["accent"]),
             )
 
-        hero = ft.Container(
-            content=ft.Column(
-                [
-                    ft.Row(
-                        [
-                            ft.Column(
-                                [
-                                    ft.Text(page.title, size=26, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
-                                    ft.Text(m["phase"], size=13, color="#FCE7F3", weight=ft.FontWeight.W_600),
-                                ],
-                                spacing=2,
-                            ),
-                            ft.Container(
-                                content=ft.Text(m["regularity"], size=11, weight=ft.FontWeight.W_600, color="#FFFFFF"),
-                                padding=ft.Padding.symmetric(horizontal=10, vertical=5),
-                                bgcolor="#FFFFFF26",
-                                border_radius=20,
-                            ),
-                        ],
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    ),
-                    ft.Container(
-                        content=ft.Column(
-                            [
-                                ft.Row(
-                                    [
-                                        ft.Column(
-                                            [
-                                                ft.Text(t("next_period"), size=12, color=p["muted"]),
-                                                ft.Text(next_str, size=22, weight=ft.FontWeight.BOLD, color=p["text"]),
-                                                ft.Text(sub_str, size=12, color=p["accent"], weight=ft.FontWeight.W_600),
-                                            ],
-                                            spacing=2,
-                                        ),
-                                        ft.Column(
-                                            [
-                                                ft.Text(t("avg_cycle"), size=11, color=p["muted"]),
-                                                ft.Text(
-                                                    f"{m['avg_cycle']} {t('days_short')}",
-                                                    size=20,
-                                                    weight=ft.FontWeight.BOLD,
-                                                    color=p["text"],
-                                                ),
-                                                ft.Text(
-                                                    f"{t('avg_period')}: {m['avg_period']} {t('days_short')}",
-                                                    size=12,
-                                                    color=p["muted"],
-                                                ),
-                                            ],
-                                            horizontal_alignment=ft.CrossAxisAlignment.END,
-                                            spacing=2,
-                                        ),
-                                    ],
-                                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                ),
-                                ft.Text(m["phase_desc"], size=12, color=p["muted"]),
-                            ],
-                            spacing=8,
-                        ),
-                        padding=16,
-                        bgcolor=p["surface"],
-                        border_radius=20,
-                    ),
-                ],
-                spacing=14,
-            ),
-            padding=ft.Padding.only(left=20, right=20, top=24, bottom=24),
-            gradient=ft.LinearGradient(
-                begin=ft.Alignment.TOP_LEFT,
-                end=ft.Alignment.BOTTOM_RIGHT,
-                colors=[p["hero_start"], p["hero_end"]],
-            ),
-            border_radius=ft.BorderRadius.only(bottom_left=30, bottom_right=30),
+        next_val = fmt_short(m["next_start"]) if m["next_start"] else "—"
+        avg_val = f"{m['avg_cycle']} {t('days_short')}" if m["has_data"] else f"~28 {t('days_short')}"
+        ovu_val = fmt_short(m["ovulation"]) if m["ovulation"] else "—"
+        fert_val = (
+            f"{fmt_short(m['fertile_start'])}–{fmt_short(m['fertile_end'])}"
+            if m["fertile_start"]
+            else "—"
         )
 
-        stat_row = ft.Row(
+        metrics_grid = ft.Column(
             [
-                ft.Container(
-                    content=ft.Column(
-                        [
-                            ft.Text(t("ovulation"), size=12, color=p["muted"]),
-                            ft.Text(ovu_str, size=16, weight=ft.FontWeight.W_600, color=p["text"]),
-                        ]
-                    ),
-                    padding=14,
-                    bgcolor=p["surface"],
-                    border_radius=18,
-                    border=ft.Border.all(1, p["border"]),
-                    expand=True,
+                ft.Row(
+                    [
+                        metric_tile(p, ft.Icons.CALENDAR_MONTH_OUTLINED, p["pred"], p["pred_text"], t("next_period"), next_val),
+                        metric_tile(p, ft.Icons.LOOP, p["surface_alt"], p["accent"], t("avg_cycle"), avg_val),
+                    ],
+                    spacing=10,
                 ),
-                ft.Container(
-                    content=ft.Column(
-                        [
-                            ft.Text(t("fertile"), size=12, color=p["muted"]),
-                            ft.Text(fertile_str, size=15, weight=ft.FontWeight.W_600, color=p["text"]),
-                        ]
-                    ),
-                    padding=14,
-                    bgcolor=p["surface"],
-                    border_radius=18,
-                    border=ft.Border.all(1, p["border"]),
-                    expand=True,
+                ft.Row(
+                    [
+                        metric_tile(p, ft.Icons.AUTO_AWESOME_OUTLINED, p["ovu"], p["ovu_text"], t("ovulation"), ovu_val),
+                        metric_tile(p, ft.Icons.FAVORITE_OUTLINE, p["fertile"], p["accent"], t("fertile"), fert_val),
+                    ],
+                    spacing=10,
                 ),
             ],
-            spacing=12,
-        )
-
-        cta = ft.Button(
-            content=ft.Row(
-                [
-                    ft.Icon(ft.Icons.ADD_CIRCLE_OUTLINE, color="#FFFFFF"),
-                    ft.Text(t("log_btn"), size=15, weight=ft.FontWeight.W_600, color="#FFFFFF"),
-                ],
-                alignment=ft.MainAxisAlignment.CENTER,
-                spacing=8,
-            ),
-            on_click=lambda e: open_record_sheet(),
-            style=ft.ButtonStyle(
-                bgcolor=p["accent"],
-                padding=ft.Padding.symmetric(vertical=14),
-                shape=ft.RoundedRectangleBorder(radius=18),
-            ),
+            spacing=10,
         )
 
         def make_del_handler(key: str):
@@ -928,8 +1371,19 @@ async def main(page: ft.Page):
         if not records:
             history_cards.append(
                 ft.Container(
-                    content=ft.Text(t("empty_history"), color=p["muted"], text_align=ft.TextAlign.CENTER),
-                    padding=22,
+                    content=ft.Row(
+                        [
+                            ft.Icon(ft.Icons.WATER_DROP_OUTLINED, color=p["accent"], size=22),
+                            ft.Text(
+                                t("empty_history"),
+                                size=13,
+                                color=p["muted"],
+                                expand=True,
+                            ),
+                        ],
+                        spacing=12,
+                    ),
+                    padding=16,
                     bgcolor=p["surface"],
                     border_radius=18,
                     border=ft.Border.all(1, p["border"]),
@@ -937,26 +1391,39 @@ async def main(page: ft.Page):
             )
         else:
             for r in records[:10]:
+                dt_r = parse_date(r["start"])
                 sym_names = [t(f"sym_{s}") for s in r.get("symptoms", [])]
                 meta = f"{r.get('days', 5)} {t('days_short')} • {t('flow_' + r.get('flow', 'medium'))}"
                 if sym_names:
                     meta += " • " + ", ".join(sym_names[:3])
                 if r.get("note"):
-                    meta += f" • {r['note']}"
+                    meta += f"\n{r['note']}"
 
                 history_cards.append(
                     ft.Container(
                         content=ft.Row(
                             [
+                                ft.Container(
+                                    content=ft.Column(
+                                        [
+                                            ft.Text(str(dt_r.day), size=16, weight=ft.FontWeight.BOLD, color=p["accent"]),
+                                            ft.Text(t("months")[dt_r.month][:3], size=10, color=p["muted"]),
+                                        ],
+                                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                        alignment=ft.MainAxisAlignment.CENTER,
+                                        spacing=0,
+                                        tight=True,
+                                    ),
+                                    width=46,
+                                    height=46,
+                                    border_radius=14,
+                                    bgcolor=p["accent_soft"],
+                                    alignment=ft.Alignment.CENTER,
+                                ),
                                 ft.Column(
                                     [
-                                        ft.Text(
-                                            fmt_date(parse_date(r["start"])),
-                                            size=15,
-                                            weight=ft.FontWeight.W_600,
-                                            color=p["text"],
-                                        ),
-                                        ft.Text(meta, size=12, color=p["muted"], max_lines=2),
+                                        ft.Text(fmt_date(dt_r), size=14, weight=ft.FontWeight.W_600, color=p["text"]),
+                                        ft.Text(meta, size=12, color=p["muted"], max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
                                     ],
                                     spacing=2,
                                     expand=True,
@@ -964,35 +1431,48 @@ async def main(page: ft.Page):
                                 ft.IconButton(
                                     icon=ft.Icons.EDIT_OUTLINED,
                                     icon_color=p["muted"],
+                                    icon_size=20,
                                     on_click=lambda e, rec=r: open_record_sheet(rec),
                                 ),
                                 ft.IconButton(
                                     icon=ft.Icons.DELETE_OUTLINE,
-                                    icon_color="#EF4444",
+                                    icon_color="#E05263",
+                                    icon_size=20,
                                     on_click=make_del_handler(r["start"]),
                                 ),
                             ],
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            spacing=8,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         ),
-                        padding=ft.Padding.symmetric(horizontal=14, vertical=10),
+                        padding=ft.Padding.symmetric(horizontal=12, vertical=10),
                         bgcolor=p["surface"],
                         border_radius=18,
                         border=ft.Border.all(1, p["border"]),
+                        shadow=card_shadow(p, 0.05, 10, 3),
                     )
                 )
 
-        body_items = [cta]
+        body_items = [cycle_card, cta]
         if reminder_banner:
             body_items.append(reminder_banner)
         body_items.extend(
             [
-                stat_row,
-                ft.Text(t("history"), size=17, weight=ft.FontWeight.W_600, color=p["text"]),
+                metrics_grid,
+                ft.Text(t("history"), size=17, weight=ft.FontWeight.BOLD, color=p["text"]),
                 *history_cards,
             ]
         )
 
-        return ft.Column([hero, ft.Container(content=ft.Column(body_items, spacing=12), padding=18)], spacing=0)
+        return ft.Column(
+            [
+                hero,
+                ft.Container(
+                    content=ft.Column(body_items, spacing=14),
+                    padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
+                ),
+            ],
+            spacing=0,
+        )
 
     # --- Вкладка 1: Календарь ---
     def build_calendar():
@@ -1023,9 +1503,9 @@ async def main(page: ft.Page):
                 if "period" in markers:
                     bg, fg = p["period"], "#FFFFFF"
                 elif "pred" in markers:
-                    bg, fg = p["pred"], "#881337" if theme_mode_key == "day" else "#FFFFFF"
+                    bg, fg = p["pred"], p["pred_text"]
                 elif "ovu" in markers:
-                    bg, fg = p["ovu"], "#4C1D95" if theme_mode_key == "day" else "#FFFFFF"
+                    bg, fg = p["ovu"], p["ovu_text"]
                 elif "fertile" in markers:
                     bg, fg = p["fertile"], p["text"]
 
@@ -1065,7 +1545,7 @@ async def main(page: ft.Page):
             weeks.append(ft.Row(cells, spacing=4))
 
         rec = next((r for r in records if r["start"] == selected_day_str), None)
-        details = [f"{fmt_date(parse_date(selected_day_str))}"]
+        details = [fmt_date(parse_date(selected_day_str))]
         if rec:
             details.append(
                 f"{t('duration')}: {rec.get('days', 5)} {t('days_short')} • {t('flow_' + rec.get('flow', 'medium'))}"
@@ -1080,21 +1560,21 @@ async def main(page: ft.Page):
                 [
                     ft.Row(
                         [
-                            ft.IconButton(ft.Icons.CHEVRON_LEFT, on_click=lambda e: shift(-1)),
+                            ft.IconButton(ft.Icons.CHEVRON_LEFT, icon_color=p["accent"], on_click=lambda e: shift(-1)),
                             ft.Text(
                                 f"{t('months')[view_month.month]} {view_month.year}",
                                 size=19,
                                 weight=ft.FontWeight.BOLD,
                                 color=p["text"],
                             ),
-                            ft.IconButton(ft.Icons.CHEVRON_RIGHT, on_click=lambda e: shift(1)),
+                            ft.IconButton(ft.Icons.CHEVRON_RIGHT, icon_color=p["accent"], on_click=lambda e: shift(1)),
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
                     ft.Row(
                         [
                             ft.Container(
-                                content=ft.Text(w, size=11, color=p["muted"]),
+                                content=ft.Text(w, size=11, color=p["muted"], weight=ft.FontWeight.W_600),
                                 expand=True,
                                 alignment=ft.Alignment.CENTER,
                             )
@@ -1104,20 +1584,24 @@ async def main(page: ft.Page):
                     *weeks,
                     ft.Row(
                         [
-                            ft.Text(f"■ {t('legend_period')}", size=11, color=p["period"]),
-                            ft.Text(f"■ {t('legend_pred')}", size=11, color=p["accent"]),
-                            ft.Text(f"■ {t('legend_ovu')}", size=11, color="#8B5CF6"),
-                            ft.Text(f"• {t('legend_log')}", size=11, color=p["accent"]),
+                            ft.Text(f"● {t('legend_period')}", size=11, color=p["period"], weight=ft.FontWeight.W_600),
+                            ft.Text(f"● {t('legend_pred')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600),
+                            ft.Text(f"● {t('legend_ovu')}", size=11, color=p["ovu_text"], weight=ft.FontWeight.W_600),
+                            ft.Text(f"• {t('legend_log')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600),
                         ],
-                        spacing=10,
+                        spacing=12,
                         wrap=True,
                     ),
                     ft.Container(
-                        content=ft.Column([ft.Text(x, size=13, color=p["text"]) for x in details], spacing=4),
-                        padding=14,
+                        content=ft.Column(
+                            [ft.Text(x, size=13, color=p["text"]) for x in details],
+                            spacing=4,
+                        ),
+                        padding=16,
                         bgcolor=p["surface"],
                         border_radius=18,
                         border=ft.Border.all(1, p["border"]),
+                        shadow=card_shadow(p, 0.06, 12, 4),
                     ),
                     ft.Button(
                         t("log_btn"),
@@ -1125,13 +1609,14 @@ async def main(page: ft.Page):
                         style=ft.ButtonStyle(
                             bgcolor=p["accent"],
                             color="#FFFFFF",
-                            padding=ft.Padding.symmetric(vertical=12),
+                            padding=ft.Padding.symmetric(vertical=14),
+                            shape=ft.RoundedRectangleBorder(radius=18),
                         ),
                     ),
                 ],
-                spacing=10,
+                spacing=12,
             ),
-            padding=18,
+            padding=ft.Padding.only(left=16, right=16, top=12, bottom=24),
         )
 
     # --- Вкладка 2: Напоминания и закупки ---
@@ -1139,8 +1624,13 @@ async def main(page: ft.Page):
         nonlocal remind_days
         p = palette()
         m = get_metrics()
-        new_item_field = ft.TextField(label=t("add_item"), expand=True, border_radius=12)
-        remind_label = ft.Text(f"{t('remind_days_label')}: {remind_days}", weight=ft.FontWeight.W_600, color=p["text"])
+        new_item_field = ft.TextField(label=t("add_item"), expand=True, border_radius=14)
+        remind_label = ft.Text(
+            f"{t('remind_days_label')}: {remind_days}",
+            weight=ft.FontWeight.W_600,
+            color=p["text"],
+            expand=True,
+        )
 
         def make_remind_handler(delta: int):
             async def _chg(e):
@@ -1169,7 +1659,7 @@ async def main(page: ft.Page):
         elif m["days_left"] is not None:
             banner_txt = t("remind_banner_ok", d=m["days_left"], r=remind_days)
         else:
-            banner_txt = t("add_first")
+            banner_txt = t("remind_empty")
 
         def make_toggle_handler(idx: int):
             async def _toggle(e):
@@ -1203,7 +1693,7 @@ async def main(page: ft.Page):
                     ),
                     padding=ft.Padding.symmetric(horizontal=8, vertical=4),
                     bgcolor=p["surface"],
-                    border_radius=14,
+                    border_radius=16,
                     border=ft.Border.all(1, p["border"]),
                 )
             )
@@ -1213,10 +1703,16 @@ async def main(page: ft.Page):
                 [
                     ft.Text(t("prep_title"), size=22, weight=ft.FontWeight.BOLD, color=p["text"]),
                     ft.Container(
-                        content=ft.Text(banner_txt, size=13, color=p["text"]),
+                        content=ft.Row(
+                            [
+                                ft.Icon(ft.Icons.SHOPPING_BAG_OUTLINED, color=p["accent"]),
+                                ft.Text(banner_txt, size=13, color=p["text"], expand=True),
+                            ],
+                            spacing=10,
+                        ),
                         padding=14,
                         bgcolor=p["accent_soft"],
-                        border_radius=16,
+                        border_radius=18,
                         border=ft.Border.all(1, p["accent"]),
                     ),
                     ft.Container(
@@ -1227,19 +1723,22 @@ async def main(page: ft.Page):
                                     [
                                         ft.IconButton(
                                             ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                                            icon_color=p["accent"],
                                             on_click=make_remind_handler(-1),
                                         ),
                                         ft.IconButton(
                                             ft.Icons.ADD_CIRCLE_OUTLINE,
+                                            icon_color=p["accent"],
                                             on_click=make_remind_handler(1),
                                         ),
                                     ],
                                     spacing=0,
+                                    tight=True,
                                 ),
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         ),
-                        padding=12,
+                        padding=ft.Padding.symmetric(horizontal=14, vertical=8),
                         bgcolor=p["surface"],
                         border_radius=16,
                         border=ft.Border.all(1, p["border"]),
@@ -1250,21 +1749,27 @@ async def main(page: ft.Page):
                             ft.Button(
                                 t("add"),
                                 on_click=add_supply,
-                                style=ft.ButtonStyle(bgcolor=p["accent"], color="#FFFFFF"),
+                                style=ft.ButtonStyle(
+                                    bgcolor=p["accent"],
+                                    color="#FFFFFF",
+                                    shape=ft.RoundedRectangleBorder(radius=14),
+                                    padding=ft.Padding.symmetric(horizontal=18, vertical=14),
+                                ),
                             ),
-                        ]
+                        ],
+                        spacing=8,
                     ),
                     *items_ui,
                     ft.TextButton(t("reset_checks"), on_click=reset_supplies),
                 ],
-                spacing=10,
+                spacing=12,
             ),
-            padding=18,
+            padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
         )
 
     # --- Вкладка 3: Настройки ---
     def build_settings():
-        nonlocal lang, theme_mode_key, pin_code, discreet_mode, unlocked
+        nonlocal lang, theme_mode_key, palette_key, pin_code, discreet_mode, unlocked
         p = palette()
         pin_field = ft.TextField(
             label=t("pin_label"),
@@ -1272,7 +1777,7 @@ async def main(page: ft.Page):
             password=True,
             keyboard_type=ft.KeyboardType.NUMBER,
             max_length=6,
-            border_radius=12,
+            border_radius=14,
         )
         backup_field = ft.TextField(
             label=t("backup"),
@@ -1280,7 +1785,7 @@ async def main(page: ft.Page):
             multiline=True,
             min_lines=4,
             max_lines=7,
-            border_radius=12,
+            border_radius=14,
         )
         status = ft.Text("", size=12, color="#10B981")
 
@@ -1289,7 +1794,6 @@ async def main(page: ft.Page):
                 nonlocal lang
                 lang = new_lang
                 await prefs.set(STORAGE_LANG, lang)
-                sync_page_meta()
                 render()
             return _set
 
@@ -1298,9 +1802,59 @@ async def main(page: ft.Page):
                 nonlocal theme_mode_key
                 theme_mode_key = new_theme
                 await prefs.set(STORAGE_THEME, theme_mode_key)
-                sync_page_meta()
                 render()
             return _set
+
+        def make_palette_handler(new_key: str):
+            async def _set(e):
+                nonlocal palette_key
+                palette_key = new_key
+                await prefs.set(STORAGE_PALETTE, palette_key)
+                render()
+            return _set
+
+        palette_cards = []
+        for pk in PALETTE_ORDER:
+            meta = THEMES[pk]
+            sw = meta[theme_mode_key]
+            is_active = pk == palette_key
+            palette_cards.append(
+                ft.Container(
+                    content=ft.Row(
+                        [
+                            ft.Container(
+                                width=26,
+                                height=26,
+                                border_radius=13,
+                                gradient=ft.LinearGradient(
+                                    begin=ft.Alignment.TOP_LEFT,
+                                    end=ft.Alignment.BOTTOM_RIGHT,
+                                    colors=[meta["day"]["hero_start"], meta["day"]["hero_end"]],
+                                ),
+                                content=(
+                                    ft.Icon(ft.Icons.CHECK, size=14, color="#FFFFFF")
+                                    if is_active
+                                    else None
+                                ),
+                                alignment=ft.Alignment.CENTER,
+                            ),
+                            ft.Text(
+                                meta[lang],
+                                size=13,
+                                weight=ft.FontWeight.W_600 if is_active else ft.FontWeight.NORMAL,
+                                color=p["text"],
+                            ),
+                        ],
+                        spacing=8,
+                        tight=True,
+                    ),
+                    padding=ft.Padding.symmetric(horizontal=12, vertical=9),
+                    bgcolor=p["accent_soft"] if is_active else p["surface"],
+                    border_radius=18,
+                    border=ft.Border.all(2 if is_active else 1, p["accent"] if is_active else p["border"]),
+                    on_click=make_palette_handler(pk),
+                )
+            )
 
         discreet_sw = ft.Switch(
             label=t("discreet_switch"),
@@ -1327,71 +1881,133 @@ async def main(page: ft.Page):
                 status.color = "#10B981"
             except Exception as ex:
                 status.value = str(ex)
-                status.color = "#EF4444"
+                status.color = "#E05263"
             page.update()
 
         return ft.Container(
             content=ft.Column(
                 [
                     ft.Text(t("tab_settings"), size=22, weight=ft.FontWeight.BOLD, color=p["text"]),
-                    ft.Text(t("appearance"), size=14, weight=ft.FontWeight.W_600, color=p["muted"]),
-                    ft.Row(
-                        [
-                            ft.Button(
-                                "RU",
-                                on_click=make_lang_handler("ru"),
-                                style=ft.ButtonStyle(
-                                    bgcolor=p["accent"] if lang == "ru" else p["surface"],
-                                    color="#FFFFFF" if lang == "ru" else p["text"],
+                    ft.Container(
+                        content=ft.Column(
+                            [
+                                ft.Text(t("palette_label"), size=14, weight=ft.FontWeight.W_600, color=p["text"]),
+                                ft.Row(palette_cards, wrap=True, spacing=8, run_spacing=8),
+                                ft.Divider(color=p["border"]),
+                                ft.Text(t("mode_label"), size=13, color=p["muted"]),
+                                ft.Row(
+                                    [
+                                        ft.Button(
+                                            t("theme_day"),
+                                            icon=ft.Icons.LIGHT_MODE_OUTLINED,
+                                            on_click=make_theme_handler("day"),
+                                            style=ft.ButtonStyle(
+                                                bgcolor=p["accent"] if theme_mode_key == "day" else p["surface_alt"],
+                                                color="#FFFFFF" if theme_mode_key == "day" else p["text"],
+                                                shape=ft.RoundedRectangleBorder(radius=14),
+                                            ),
+                                            expand=True,
+                                        ),
+                                        ft.Button(
+                                            t("theme_night"),
+                                            icon=ft.Icons.DARK_MODE_OUTLINED,
+                                            on_click=make_theme_handler("night"),
+                                            style=ft.ButtonStyle(
+                                                bgcolor=p["accent"] if theme_mode_key == "night" else p["surface_alt"],
+                                                color="#FFFFFF" if theme_mode_key == "night" else p["text"],
+                                                shape=ft.RoundedRectangleBorder(radius=14),
+                                            ),
+                                            expand=True,
+                                        ),
+                                    ],
+                                    spacing=10,
                                 ),
-                            ),
-                            ft.Button(
-                                "EN",
-                                on_click=make_lang_handler("en"),
-                                style=ft.ButtonStyle(
-                                    bgcolor=p["accent"] if lang == "en" else p["surface"],
-                                    color="#FFFFFF" if lang == "en" else p["text"],
+                                ft.Text(t("lang_label"), size=13, color=p["muted"]),
+                                ft.Row(
+                                    [
+                                        ft.Button(
+                                            "RU",
+                                            on_click=make_lang_handler("ru"),
+                                            style=ft.ButtonStyle(
+                                                bgcolor=p["accent"] if lang == "ru" else p["surface_alt"],
+                                                color="#FFFFFF" if lang == "ru" else p["text"],
+                                                shape=ft.RoundedRectangleBorder(radius=14),
+                                            ),
+                                            expand=True,
+                                        ),
+                                        ft.Button(
+                                            "EN",
+                                            on_click=make_lang_handler("en"),
+                                            style=ft.ButtonStyle(
+                                                bgcolor=p["accent"] if lang == "en" else p["surface_alt"],
+                                                color="#FFFFFF" if lang == "en" else p["text"],
+                                                shape=ft.RoundedRectangleBorder(radius=14),
+                                            ),
+                                            expand=True,
+                                        ),
+                                    ],
+                                    spacing=10,
                                 ),
-                            ),
-                            ft.Button(
-                                t("theme_day"),
-                                icon=ft.Icons.LIGHT_MODE,
-                                on_click=make_theme_handler("day"),
-                                style=ft.ButtonStyle(
-                                    bgcolor=p["accent"] if theme_mode_key == "day" else p["surface"],
-                                    color="#FFFFFF" if theme_mode_key == "day" else p["text"],
-                                ),
-                            ),
-                            ft.Button(
-                                t("theme_night"),
-                                icon=ft.Icons.DARK_MODE,
-                                on_click=make_theme_handler("night"),
-                                style=ft.ButtonStyle(
-                                    bgcolor=p["accent"] if theme_mode_key == "night" else p["surface"],
-                                    color="#FFFFFF" if theme_mode_key == "night" else p["text"],
-                                ),
-                            ),
-                        ],
-                        wrap=True,
-                        spacing=8,
+                            ],
+                            spacing=10,
+                        ),
+                        padding=16,
+                        bgcolor=p["surface"],
+                        border_radius=20,
+                        border=ft.Border.all(1, p["border"]),
+                        shadow=card_shadow(p, 0.06, 12, 4),
                     ),
-                    ft.Divider(),
-                    ft.Text(t("privacy"), size=14, weight=ft.FontWeight.W_600, color=p["muted"]),
-                    discreet_sw,
-                    pin_field,
-                    ft.Button(
-                        t("save"),
-                        on_click=save_privacy,
-                        style=ft.ButtonStyle(bgcolor=p["accent"], color="#FFFFFF"),
+                    ft.Container(
+                        content=ft.Column(
+                            [
+                                ft.Text(t("privacy"), size=14, weight=ft.FontWeight.W_600, color=p["text"]),
+                                discreet_sw,
+                                pin_field,
+                                ft.Button(
+                                    t("save"),
+                                    on_click=save_privacy,
+                                    style=ft.ButtonStyle(
+                                        bgcolor=p["accent"],
+                                        color="#FFFFFF",
+                                        shape=ft.RoundedRectangleBorder(radius=14),
+                                    ),
+                                ),
+                            ],
+                            spacing=10,
+                        ),
+                        padding=16,
+                        bgcolor=p["surface"],
+                        border_radius=20,
+                        border=ft.Border.all(1, p["border"]),
+                        shadow=card_shadow(p, 0.06, 12, 4),
                     ),
-                    ft.Divider(),
-                    backup_field,
-                    ft.Button(t("restore"), on_click=restore_json),
-                    status,
+                    ft.Container(
+                        content=ft.Column(
+                            [
+                                backup_field,
+                                ft.Button(
+                                    t("restore"),
+                                    on_click=restore_json,
+                                    style=ft.ButtonStyle(
+                                        bgcolor=p["surface_alt"],
+                                        color=p["text"],
+                                        shape=ft.RoundedRectangleBorder(radius=14),
+                                    ),
+                                ),
+                                status,
+                            ],
+                            spacing=10,
+                        ),
+                        padding=16,
+                        bgcolor=p["surface"],
+                        border_radius=20,
+                        border=ft.Border.all(1, p["border"]),
+                        shadow=card_shadow(p, 0.06, 12, 4),
+                    ),
                 ],
-                spacing=10,
+                spacing=14,
             ),
-            padding=18,
+            padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
         )
 
     def switch_tab(idx: int):
@@ -1399,11 +2015,17 @@ async def main(page: ft.Page):
         current_tab = idx
         render()
 
+    def on_nav_change(e):
+        nonlocal current_tab
+        current_tab = int(e.control.selected_index)
+        render()
+
     def render():
         sync_page_meta()
         p = palette()
         page.controls.clear()
         if not unlocked:
+            page.navigation_bar = None
             page.add(ft.SafeArea(build_lock()))
             page.update()
             return
@@ -1411,44 +2033,36 @@ async def main(page: ft.Page):
         tabs = [build_today, build_calendar, build_prep, build_settings]
         content = tabs[current_tab]()
 
-        nav_items = [
-            (0, t("tab_today"), ft.Icons.FAVORITE_BORDER),
-            (1, t("tab_calendar"), ft.Icons.CALENDAR_MONTH),
-            (2, t("tab_prep"), ft.Icons.SHOPPING_BAG_OUTLINED),
-            (3, t("tab_settings"), ft.Icons.TUNE),
-        ]
-        nav = ft.Container(
-            content=ft.Row(
-                [
-                    ft.Container(
-                        content=ft.Column(
-                            [
-                                ft.Icon(icon, size=20, color=p["accent"] if current_tab == idx else p["muted"]),
-                                ft.Text(
-                                    label,
-                                    size=11,
-                                    weight=ft.FontWeight.W_600 if current_tab == idx else ft.FontWeight.NORMAL,
-                                    color=p["accent"] if current_tab == idx else p["muted"],
-                                ),
-                            ],
-                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                            spacing=2,
-                        ),
-                        padding=ft.Padding.symmetric(vertical=6, horizontal=10),
-                        border_radius=14,
-                        bgcolor=p["accent_soft"] if current_tab == idx else "transparent",
-                        on_click=lambda e, i=idx: switch_tab(i),
-                    )
-                    for idx, label, icon in nav_items
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_AROUND,
-            ),
+        page.navigation_bar = ft.NavigationBar(
+            selected_index=current_tab,
             bgcolor=p["nav_bg"],
-            border=ft.Border.only(top=ft.BorderSide(1, p["border"])),
-            padding=ft.Padding.symmetric(vertical=6, horizontal=8),
+            indicator_color=p["accent_soft"],
+            on_change=on_nav_change,
+            destinations=[
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.FAVORITE_OUTLINE,
+                    selected_icon=ft.Icons.FAVORITE,
+                    label=t("tab_today"),
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.CALENDAR_MONTH_OUTLINED,
+                    selected_icon=ft.Icons.CALENDAR_MONTH,
+                    label=t("tab_calendar"),
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.SHOPPING_BAG_OUTLINED,
+                    selected_icon=ft.Icons.SHOPPING_BAG,
+                    label=t("tab_prep"),
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.TUNE,
+                    selected_icon=ft.Icons.TUNE,
+                    label=t("tab_settings"),
+                ),
+            ],
         )
 
-        page.add(ft.SafeArea(ft.Column([content, nav], spacing=0)))
+        page.add(ft.SafeArea(content))
         page.update()
 
     render()
