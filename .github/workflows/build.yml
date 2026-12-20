@@ -1,4 +1,4 @@
-name: Build APK and Deploy PWA
+name: Build Android APK and iOS Web PWA
 
 on:
   push:
@@ -6,98 +6,75 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: "pages-${{ github.ref }}"
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-android:
+  build-apk:
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Free up disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/emulator
-          sudo apt-get clean
-          df -h
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Build APK
+        id: build
+        uses: flet-dev/flet-build-action@v1
         with:
-          python-version: '3.11'
+          target: apk
+          runner-python-version: "3.14"
+          bundled-python-version: "3.14"
+          build-number: ${{ github.run_number }}
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Upload Android APK archive
+        uses: actions/upload-artifact@v7
         with:
-          distribution: 'zulu'
-          java-version: '17'
+          path: ${{ steps.build.outputs.archive-path }}
+          archive: false
+          if-no-files-found: error
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+  build-web:
+    name: Build Web PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Web PWA
+        id: build
+        uses: flet-dev/flet-build-action@v1
         with:
-          flutter-version: '3.41.0'
-          channel: 'stable'
+          target: web
+          runner-python-version: "3.14"
+          bundled-python-version: "3.14"
+          build-number: ${{ github.run_number }}
+          extra-args: --base-url /${{ github.event.repository.name }}/
 
-      - name: Install dependencies
-        run: pip install --no-cache-dir -r requirements.txt
+      - name: Upload Web PWA archive
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.build.outputs.archive-path }}
+          archive: false
+          if-no-files-found: error
 
-      - name: Build Android APK
-        run: flet build apk --yes
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.build.outputs.output-path }}
 
-      - name: Upload APK to Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: android-latest
-        run: |
-          APK_PATH=$(find build -name "*.apk" | head -n 1)
-          test -n "$APK_PATH"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Android Latest" --notes "Автосборка APK"
-          gh release upload "$TAG" "$APK_PATH" --clobber
-
-  build-and-deploy-web:
+  deploy-pages:
+    name: Deploy PWA to GitHub Pages
+    needs: build-web
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.41.0'
-          channel: 'stable'
-
-      - name: Install dependencies
-        run: pip install --no-cache-dir -r requirements.txt
-
-      - name: Build Web PWA
-        run: flet build web --yes
-
-      - name: Prepare PWA manifest
-        run: |
-          printf '{"name":"Luna","short_name":"Luna","start_url":"./","scope":"./","display":"standalone","background_color":"#FDF7FA","theme_color":"#DB2777"}\n' > build/web/manifest.json
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/web
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
