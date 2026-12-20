@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 import flet as ft
 
 STORAGE_RECORDS = "cycle_records_v2"
+STORAGE_PROFILE = "cycle_profile_v1"
+STORAGE_CHECKINS = "cycle_checkins_v1"
 STORAGE_LANG = "cycle_lang_v1"
 STORAGE_THEME = "cycle_theme_v1"
 STORAGE_PALETTE = "cycle_palette_v1"
@@ -14,6 +16,15 @@ STORAGE_SUPPLIES = "cycle_supplies_v1"
 
 SYMPTOM_KEYS = ["cramps", "pms", "headache", "fatigue", "bloating", "mood"]
 FLOW_KEYS = ["light", "medium", "heavy"]
+GOAL_KEYS = ["track", "ttc", "simple"]
+MOOD_ITEMS = [
+    ("great", "😊"),
+    ("good", "🙂"),
+    ("calm", "😌"),
+    ("tired", "😴"),
+    ("sad", "🥺"),
+    ("irritable", "😤"),
+]
 
 PALETTE_ORDER = ["rose", "peach", "lavender", "sage", "cherry"]
 
@@ -240,6 +251,16 @@ THEMES = {
     },
 }
 
+DEFAULT_PROFILE = {
+    "age": 24,
+    "base_cycle": 28,
+    "base_period": 5,
+    "luteal_days": 14,
+    "regular": True,
+    "goal": "track",
+    "on_pill": False,
+}
+
 DEFAULT_SUPPLIES = [
     {"id": "pads", "ru": "Прокладки / тампоны", "en": "Pads / tampons", "done": False},
     {"id": "liners", "ru": "Ежедневки", "en": "Panty liners", "done": False},
@@ -247,28 +268,140 @@ DEFAULT_SUPPLIES = [
     {"id": "tea", "ru": "Тёплый чай / грелка", "en": "Herbal tea / heating pad", "done": False},
 ]
 
+PHASE_TIPS = {
+    "ru": {
+        "menstruation": [
+            ("Добавь железо и магний: гречка, шпинат, тёмный шоколад, орехи.", "Лёгкая растяжка или прогулка 15–20 мин. мягко снимают спазмы."),
+            ("Пей тёплую воду и травяной чай (ромашка, имбирь, мята).", "Не требуй от себя максимума — сейчас лучший день для отдыха и раннего сна."),
+            ("Тёплая еда (супы, каши, запечённые овощи) помогает телу расслабиться.", "Если есть силы — йога или пилатес в спокойном темпе."),
+            ("Магний и витамин B6 поддерживают настроение и снижают усталость.", "Мягкая разминка шеи и поясницы поможет от чувства тяжести."),
+        ],
+        "follicular": [
+            ("Энергия постепенно растёт — отличный день для новых задач и планов.", "Хорошо зайдут силовые тренировки, танцы или бодрая прогулка."),
+            ("Добавь больше свежих овощей, белка и полезных жиров в рацион.", "Попробуй то, что давно откладывала — концентрация обычно на высоте."),
+            ("Кожа в этой фазе легче воспринимает увлажнение и мягкий уход.", "Кардио или активный спорт сегодня дадутся проще обычного."),
+        ],
+        "fertile": [
+            ("Пик энергии и лёгкости — пей достаточно воды и высыпайся.", "Хороший день для активного движения, встреч и творчества."),
+            ("Добавь антиоксиданты: ягоды, зелень, авокадо и орехи.", "Лёгкий белок и прогулка на свежем воздухе поддержат тонус."),
+        ],
+        "luteal": [
+            ("Сложные углеводы (овсянка, цельнозерновой хлеб, батат) выравнивают энергию.", "Чуть меньше кофеина и соли — так проще избежать отёков и тревожности."),
+            ("Старайся ложиться на 20–30 мин. раньше — сон сейчас особенно важен.", "Выбирай умеренные нагрузки: пилатес, плавание, спокойная ходьба."),
+            ("Магний, тёплый душ и вечер без экранов помогают снять напряжение.", "Отличный день для рутинных дел и бережной заботы о себе."),
+            ("Белок + полезные жиры на завтрак снижают тягу к сладкому днём.", "Не планируй перегрузок — оставь время для отдыха и тишины."),
+        ],
+        "delay": [
+            ("Задержка бывает из-за стресса, недосыпа, перелёта или смены нагрузки.", "Если цикл запаздывает больше чем на неделю, лучше сделать тест или уточнить у врача."),
+        ],
+        "waiting": [
+            ("Отметь первый день цикла — и я буду подсказывать советы под каждую фазу.", "Пока можно отмечать настроение, воду и самочувствие на каждый день."),
+        ],
+        "pill": [
+            ("При приёме КОК ориентируйся на график упаковки — естественная овуляция подавляется.", "Старайся пить воду равномерно и отмечать любые необычные симптомы в заметках."),
+        ],
+    },
+    "en": {
+        "menstruation": [
+            ("Focus on iron & magnesium: oats, spinach, dark chocolate, nuts.", "Gentle stretching or a 15–20 min walk can help ease cramps."),
+            ("Sip warm water or herbal tea (chamomile, ginger, peppermint).", "Be kind to yourself — prioritize rest and an earlier bedtime."),
+            ("Warm comforting meals (soups, cooked veggies) support your body.", "If you feel up to it, try slow yoga or light mobility."),
+            ("Magnesium and vitamin B6 help steady energy and mood.", "A warm heating pad or gentle lower-back stretch brings comfort."),
+        ],
+        "follicular": [
+            ("Energy is rising — a great day for planning and starting new tasks.", "Strength training, dancing, or brisk walks often feel great now."),
+            ("Add colorful veggies, lean protein, and healthy fats to your meals.", "Mental clarity and focus tend to peak during this phase."),
+            ("Skin often responds well to lightweight hydration right now.", "Cardio or active workouts usually feel easier than usual."),
+        ],
+        "fertile": [
+            ("Peak energy & lightness — stay hydrated and protect your sleep.", "A wonderful day for social plans, movement, and creative work."),
+            ("Load up on antioxidants: berries, leafy greens, avocado, nuts.", "Fresh air and balanced protein keep your momentum steady."),
+        ],
+        "luteal": [
+            ("Complex carbs (oats, sweet potato, whole grains) steady your energy.", "Cut back slightly on salt and caffeine to ease bloating and tension."),
+            ("Aim for an extra 20–30 minutes of sleep tonight.", "Moderate movement like Pilates, swimming, or walking fits well."),
+            ("Magnesium, a warm shower, and screen-free wind-down soothe stress.", "Good day for wrapping up routines and taking things slower."),
+            ("A protein-rich breakfast helps reduce afternoon sugar cravings.", "Leave breathing room in your schedule for quiet rest."),
+        ],
+        "delay": [
+            ("Stress, travel, poor sleep, or illness can temporarily shift your cycle.", "If a period is over a week late, consider a test or checking in with a clinician."),
+        ],
+        "waiting": [
+            ("Log your first cycle day to unlock phase-by-phase daily tips.", "Meanwhile, track your daily mood, water, and symptoms right here."),
+        ],
+        "pill": [
+            ("On hormonal birth control, follow your pack schedule — natural ovulation is suppressed.", "Keep steady hydration and note any unusual symptoms or spotting."),
+        ],
+    },
+}
+
+SYMPTOM_ADVICE = {
+    "ru": {
+        "cramps": "Спазмы: тёплая грелка на низ живота, мягкая поза ребёнка и вода.",
+        "pms": "ПМС: меньше кофеина и сахара, больше белка, тепла и тишины.",
+        "headache": "Головная боль: стакан воды, прохладный воздух и отдых от экрана.",
+        "fatigue": "Усталость: короткий отдых днём, перекус с белком и ранний сон.",
+        "bloating": "Отёки: меньше солёного вечером, больше чистой воды и калия (банан, зелень).",
+        "mood": "Настроение: замедлись на 10 минут — дыхание, прогулка или любимый чай.",
+    },
+    "en": {
+        "cramps": "Cramps: try a warm heating pad, gentle stretching, and hydration.",
+        "pms": "PMS: ease up on caffeine/sugar and lean on warm, protein-rich meals.",
+        "headache": "Headache: drink water, dim your screen, and get some fresh air.",
+        "fatigue": "Fatigue: take a short break, grab a balanced snack, and sleep early.",
+        "bloating": "Bloating: go lighter on salt tonight and sip plenty of water.",
+        "mood": "Mood: pause for 10 quiet minutes — fresh air, breathing, or warm tea.",
+    },
+}
+
+MOOD_ADVICE = {
+    "ru": {
+        "tired": "Если день тяжёлый — сними с себя лишние задачи и выспись.",
+        "sad": "Побудь мягче к себе сегодня: тепло, музыка или разговор с близким.",
+        "irritable": "Короткая прогулка или глубокое дыхание 4-4-4 помогут разгрузить голову.",
+    },
+    "en": {
+        "tired": "If today feels heavy, lighten your to-do list and rest early.",
+        "sad": "Be extra gentle with yourself: warmth, music, or calling a friend.",
+        "irritable": "A short walk or box breathing (4-4-4) can quickly reset tension.",
+    },
+}
+
 I18N = {
     "ru": {
-        "app_name": "Луна",
+        "app_name": "Аура",
         "discreet_name": "Заметки",
         "tab_today": "Сегодня",
         "tab_calendar": "Календарь",
         "tab_prep": "Закупки",
         "tab_settings": "Настройки",
-        "next_period": "Следующий цикл",
-        "avg_cycle": "Средний цикл",
-        "avg_period": "Длительность",
+        "next_short": "След. цикл",
+        "avg_short": "Ср. цикл",
+        "dur_short": "Длительн.",
+        "reg_short": "Цикл",
+        "ovu_short": "Овуляция",
+        "fert_short": "Фертильн.",
         "days_short": "дн.",
         "day_of_cycle": "День {d}",
         "in_days": "Через {d} дн.",
+        "in_range": "Через {a}–{b} дн.",
         "today_expected": "Ожидается сегодня",
         "delayed_days": "Задержка {d} дн.",
+        "soon_expected": "Ожидается скоро",
         "upcoming": "Скоро старт",
         "welcome_title": "Привет!",
         "welcome_sub": "Отметь первый день\nдля прогноза",
-        "ovulation": "Овуляция",
-        "fertile": "Фертильное окно",
         "log_btn": "Отметить цикл и симптомы",
+        "tip_title": "Совет дня",
+        "tip_food": "Питание и забота",
+        "tip_move": "Движение и отдых",
+        "tip_support": "По твоим отметкам",
+        "tip_disclaimer": "Носит справочный характер. При сильной боли или долгой задержке обратись к врачу.",
+        "checkin_title": "Чек-ин: {date}",
+        "checkin_mood": "Настроение",
+        "checkin_energy": "Энергия",
+        "checkin_water": "Вода",
+        "checkin_syms": "Симптомы сегодня",
         "history": "История",
         "empty_history": "Здесь появятся твои записи и заметки о самочувствии.",
         "save": "Сохранить",
@@ -282,19 +415,22 @@ I18N = {
         "yesterday": "Вчера",
         "phase_menstruation": "Менструация",
         "phase_menstruation_desc": "День {day} из ~{len}. Больше отдыха, тепла и воды.",
-        "phase_fertile": "Окно фертильности",
-        "phase_fertile_desc": "Пик овуляции ожидается около {date}.",
+        "phase_fertile": "Фертильное окно",
+        "phase_fertile_desc": "Овуляция ожидается около {date}.",
         "phase_follicular": "Фолликулярная фаза",
-        "phase_follicular_desc": "Обычно сейчас больше энергии, лёгкости и фокуса.",
+        "phase_follicular_desc": "Обычно больше энергии, лёгкости и фокуса.",
         "phase_luteal": "Лютеиновая фаза",
-        "phase_luteal_desc": "Хорошее время для заботы о себе — возможны ПМС и усталость.",
+        "phase_luteal_desc": "Время бережного режима — возможны ПМС и усталость.",
         "phase_delay": "Возможная задержка",
         "phase_delay_desc": "Прогноз был на {date}. Прислушайся к себе.",
         "phase_waiting": "Готова к прогнозу",
-        "phase_waiting_desc": "Добавь дату начала цикла — я рассчитаю фазы и овуляцию.",
+        "phase_waiting_desc": "Добавь дату начала цикла — я рассчитаю фазы.",
+        "phase_pill": "График КОК",
+        "phase_pill_desc": "День {day}. Овуляция не рассчитывается при приёме КОК.",
         "reg_stable": "Стабильный",
-        "reg_few": "Новый цикл",
+        "reg_few": "Новый",
         "reg_spread": "±{d} дн.",
+        "reg_irreg": "Плавающий",
         "flow_light": "Лёгкие",
         "flow_medium": "Умеренные",
         "flow_heavy": "Обильные",
@@ -312,7 +448,20 @@ I18N = {
         "add_item": "Добавить пункт...",
         "add": "Добавить",
         "reset_checks": "Сбросить отметки",
-        "appearance": "Оформление",
+        "profile_title": "Профиль цикла",
+        "prof_age": "Возраст",
+        "prof_age_teen": "До 20 лет цикл ещё устанавливается и может плавать.",
+        "prof_age_mid": "Обычно самый стабильный период (норма 24–35 дн.).",
+        "prof_age_40": "После 40 длина и обильность цикла могут естественно меняться.",
+        "prof_cycle": "Базовая длина цикла",
+        "prof_period": "Длительность месячных",
+        "prof_luteal": "Лютеиновая фаза (до цикла)",
+        "prof_regular": "Цикл обычно регулярный",
+        "prof_pill": "Принимаю гормональные КОК",
+        "prof_goal": "Цель приложения",
+        "goal_track": "Цикл",
+        "goal_ttc": "Планирую",
+        "goal_simple": "Без овуляции",
         "palette_label": "Цветовая тема",
         "mode_label": "Режим",
         "theme_day": "День",
@@ -348,26 +497,39 @@ I18N = {
         "legend_log": "Заметка",
     },
     "en": {
-        "app_name": "Luna",
+        "app_name": "Aura",
         "discreet_name": "Notes",
         "tab_today": "Today",
         "tab_calendar": "Calendar",
         "tab_prep": "Prep",
         "tab_settings": "Settings",
-        "next_period": "Next period",
-        "avg_cycle": "Avg cycle",
-        "avg_period": "Length",
+        "next_short": "Next",
+        "avg_short": "Avg cycle",
+        "dur_short": "Length",
+        "reg_short": "Pattern",
+        "ovu_short": "Ovulation",
+        "fert_short": "Fertile",
         "days_short": "d",
         "day_of_cycle": "Day {d}",
         "in_days": "In {d} d",
+        "in_range": "In {a}–{b} d",
         "today_expected": "Expected today",
         "delayed_days": "{d} d late",
+        "soon_expected": "Expected soon",
         "upcoming": "Starting soon",
         "welcome_title": "Hello!",
         "welcome_sub": "Log your first day\nfor forecast",
-        "ovulation": "Ovulation",
-        "fertile": "Fertile window",
         "log_btn": "Log cycle & symptoms",
+        "tip_title": "Daily tip",
+        "tip_food": "Nutrition & care",
+        "tip_move": "Movement & rest",
+        "tip_support": "For your check-in",
+        "tip_disclaimer": "For wellness info only. Consult a doctor for severe pain or long delays.",
+        "checkin_title": "Check-in: {date}",
+        "checkin_mood": "Mood",
+        "checkin_energy": "Energy",
+        "checkin_water": "Water",
+        "checkin_syms": "Symptoms today",
         "history": "History",
         "empty_history": "Your cycle entries and wellness notes will appear here.",
         "save": "Save",
@@ -390,10 +552,13 @@ I18N = {
         "phase_delay": "Possible delay",
         "phase_delay_desc": "Expected on {date}. Listen to your body.",
         "phase_waiting": "Ready for forecast",
-        "phase_waiting_desc": "Add a cycle start date to unlock phases and ovulation.",
+        "phase_waiting_desc": "Add a cycle start date to unlock phases.",
+        "phase_pill": "Pill schedule",
+        "phase_pill_desc": "Day {day}. Natural ovulation is paused on hormonal birth control.",
         "reg_stable": "Regular",
-        "reg_few": "New cycle",
+        "reg_few": "New",
         "reg_spread": "±{d} d",
+        "reg_irreg": "Irregular",
         "flow_light": "Light",
         "flow_medium": "Medium",
         "flow_heavy": "Heavy",
@@ -411,7 +576,20 @@ I18N = {
         "add_item": "Add item...",
         "add": "Add",
         "reset_checks": "Reset checks",
-        "appearance": "Appearance",
+        "profile_title": "Cycle profile",
+        "prof_age": "Age",
+        "prof_age_teen": "Under 20, cycles are often still settling and may vary.",
+        "prof_age_mid": "Usually the most stable phase (typical 24–35 d).",
+        "prof_age_40": "After 40, cycle length and flow may naturally shift.",
+        "prof_cycle": "Baseline cycle length",
+        "prof_period": "Typical period length",
+        "prof_luteal": "Luteal phase length",
+        "prof_regular": "Cycle is usually regular",
+        "prof_pill": "Using hormonal birth control",
+        "prof_goal": "App focus",
+        "goal_track": "Cycle",
+        "goal_ttc": "Conceive",
+        "goal_simple": "Simple",
         "palette_label": "Color theme",
         "mode_label": "Mode",
         "theme_day": "Day",
@@ -483,6 +661,36 @@ def normalize_records(raw_data) -> list[dict]:
     return out
 
 
+def normalize_profile(raw_data) -> dict:
+    p = dict(DEFAULT_PROFILE)
+    if not raw_data:
+        return p
+    try:
+        parsed = json.loads(raw_data) if isinstance(raw_data, str) else raw_data
+        if isinstance(parsed, dict):
+            p["age"] = max(12, min(65, int(parsed.get("age", 24))))
+            p["base_cycle"] = max(21, min(45, int(parsed.get("base_cycle", 28))))
+            p["base_period"] = max(2, min(10, int(parsed.get("base_period", 5))))
+            p["luteal_days"] = max(10, min(17, int(parsed.get("luteal_days", 14))))
+            p["regular"] = bool(parsed.get("regular", True))
+            goal = parsed.get("goal", "track")
+            p["goal"] = goal if goal in GOAL_KEYS else "track"
+            p["on_pill"] = bool(parsed.get("on_pill", False))
+    except Exception:
+        pass
+    return p
+
+
+def normalize_checkins(raw_data) -> dict:
+    if not raw_data:
+        return {}
+    try:
+        parsed = json.loads(raw_data) if isinstance(raw_data, str) else raw_data
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
 def normalize_supplies(raw_data) -> list[dict]:
     if not raw_data:
         return [dict(x) for x in DEFAULT_SUPPLIES]
@@ -501,12 +709,13 @@ def normalize_supplies(raw_data) -> list[dict]:
                 }
             )
     return out
-
-
+    
 async def main(page: ft.Page):
     prefs = ft.SharedPreferences()
 
     records = normalize_records(await prefs.get(STORAGE_RECORDS))
+    profile = normalize_profile(await prefs.get(STORAGE_PROFILE))
+    checkins = normalize_checkins(await prefs.get(STORAGE_CHECKINS))
     lang = (await prefs.get(STORAGE_LANG)) or "ru"
     if lang not in I18N:
         lang = "ru"
@@ -531,7 +740,7 @@ async def main(page: ft.Page):
     selected_day_str = datetime.now().strftime("%Y-%m-%d")
 
     page.padding = 0
-    page.scroll = ft.ScrollMode.ADAPTIVE
+    page.scroll = None
 
     def t(key: str, **kwargs) -> str:
         val = I18N[lang].get(key, key)
@@ -539,6 +748,9 @@ async def main(page: ft.Page):
 
     def palette() -> dict:
         return THEMES[palette_key][theme_mode_key]
+
+    def show_fertility() -> bool:
+        return (not profile["on_pill"]) and profile["goal"] != "simple"
 
     def card_shadow(p: dict, opacity: float = 0.08, blur: int = 16, dy: int = 6):
         return ft.BoxShadow(
@@ -562,18 +774,39 @@ async def main(page: ft.Page):
         records.sort(key=lambda r: r["start"], reverse=True)
         await prefs.set(STORAGE_RECORDS, json.dumps(records, ensure_ascii=False))
 
+    async def persist_profile():
+        await prefs.set(STORAGE_PROFILE, json.dumps(profile, ensure_ascii=False))
+
+    async def persist_checkins():
+        await prefs.set(STORAGE_CHECKINS, json.dumps(checkins, ensure_ascii=False))
+
     async def persist_supplies():
         await prefs.set(STORAGE_SUPPLIES, json.dumps(supplies, ensure_ascii=False))
 
+    def get_day_checkin(ds: str) -> dict:
+        c = checkins.get(ds) or {}
+        return {
+            "mood": c.get("mood", ""),
+            "energy": int(c.get("energy", 0) or 0),
+            "water": int(c.get("water", 0) or 0),
+            "symptoms": [s for s in c.get("symptoms", []) if s in SYMPTOM_KEYS],
+        }
+
     def get_metrics():
+        base_cycle = profile["base_cycle"]
+        base_period = profile["base_period"]
+        luteal_days = profile["luteal_days"]
+        is_reg = profile["regular"]
+        on_pill = profile["on_pill"]
+
         if not records:
             return {
                 "has_data": False,
                 "cycle_day": None,
                 "progress": 0.0,
-                "avg_cycle": 28,
-                "avg_period": 5,
-                "regularity": t("reg_few"),
+                "avg_cycle": base_cycle,
+                "avg_period": base_period,
+                "regularity": t("reg_irreg") if not is_reg else t("reg_few"),
                 "phase": t("phase_waiting"),
                 "phase_key": "waiting",
                 "phase_desc": t("phase_waiting_desc"),
@@ -586,14 +819,16 @@ async def main(page: ft.Page):
 
         asc = sorted(records, key=lambda r: r["start"])
         dates = [parse_date(r["start"]) for r in asc]
-        periods = [max(1, min(14, int(r.get("days", 5)))) for r in asc]
+        periods = [max(1, min(14, int(r.get("days", base_period)))) for r in asc]
         avg_period = round(sum(periods) / len(periods))
 
         diffs = [(dates[i] - dates[i - 1]).days for i in range(1, len(dates))]
         valid_diffs = [d for d in diffs if 15 <= d <= 60]
-        avg_cycle = round(sum(valid_diffs) / len(valid_diffs)) if valid_diffs else 28
+        avg_cycle = round(sum(valid_diffs) / len(valid_diffs)) if valid_diffs else base_cycle
 
-        if len(valid_diffs) < 2:
+        if not is_reg:
+            regularity = t("reg_irreg")
+        elif len(valid_diffs) < 2:
             regularity = t("reg_few")
         else:
             spread = max(valid_diffs) - min(valid_diffs)
@@ -601,35 +836,41 @@ async def main(page: ft.Page):
 
         last_start = dates[-1]
         next_start = last_start + timedelta(days=avg_cycle)
-        ovulation = next_start - timedelta(days=14)
+        ovulation = next_start - timedelta(days=luteal_days)
         fertile_start = ovulation - timedelta(days=4)
         fertile_end = ovulation + timedelta(days=1)
 
         today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         cycle_day = (today - last_start).days + 1
         days_left = (next_start - today).days
+        delay_grace = 0 if is_reg else 3
 
         if cycle_day < 1:
             phase_key = "waiting"
             phase = t("upcoming")
             desc = t("phase_waiting_desc")
             progress = 0.0
+        elif on_pill:
+            phase_key = "pill"
+            phase = t("phase_pill")
+            desc = t("phase_pill_desc", day=cycle_day)
+            progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
         elif 1 <= cycle_day <= avg_period:
             phase_key = "menstruation"
             phase = t("phase_menstruation")
             desc = t("phase_menstruation_desc", day=cycle_day, len=avg_period)
             progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
-        elif fertile_start <= today <= fertile_end:
+        elif show_fertility() and fertile_start <= today <= fertile_end:
             phase_key = "fertile"
             phase = t("phase_fertile")
             desc = t("phase_fertile_desc", date=fmt_date(ovulation))
             progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
-        elif cycle_day < (avg_cycle - 14):
+        elif cycle_day < (avg_cycle - luteal_days):
             phase_key = "follicular"
             phase = t("phase_follicular")
             desc = t("phase_follicular_desc")
             progress = max(0.05, min(1.0, cycle_day / max(1, avg_cycle)))
-        elif cycle_day > avg_cycle:
+        elif cycle_day > avg_cycle + delay_grace:
             phase_key = "delay"
             phase = t("phase_delay")
             desc = t("phase_delay_desc", date=fmt_date(next_start))
@@ -657,29 +898,52 @@ async def main(page: ft.Page):
             "fertile_end": fertile_end,
         }
 
+    def get_daily_tip(m: dict, ci: dict) -> tuple[str, str, str]:
+        pk = m["phase_key"]
+        pool = PHASE_TIPS[lang].get(pk, PHASE_TIPS[lang]["waiting"])
+        day_seed = (m["cycle_day"] or datetime.now().day) - 1
+        food_tip, move_tip = pool[day_seed % len(pool)]
+
+        support_lines = []
+        for sk in ci["symptoms"]:
+            if sk in SYMPTOM_ADVICE[lang]:
+                support_lines.append(SYMPTOM_ADVICE[lang][sk])
+        if ci["mood"] in MOOD_ADVICE[lang]:
+            support_lines.append(MOOD_ADVICE[lang][ci["mood"]])
+        if not support_lines and profile["age"] < 20 and m["has_data"]:
+            support_lines.append(t("prof_age_teen"))
+        elif not support_lines and profile["age"] >= 40 and m["has_data"]:
+            support_lines.append(t("prof_age_40"))
+
+        support_tip = support_lines[0] if support_lines else ""
+        return food_tip, move_tip, support_tip
+
     def day_markers(target: datetime) -> set[str]:
         markers = set()
         t_str = target.strftime("%Y-%m-%d")
         for r in records:
             s = parse_date(r["start"])
-            e = s + timedelta(days=max(1, int(r.get("days", 5))) - 1)
+            e = s + timedelta(days=max(1, int(r.get("days", profile["base_period"]))) - 1)
             if s <= target <= e:
                 markers.add("period")
             if r["start"] == t_str and (r.get("symptoms") or r.get("note")):
                 markers.add("log")
+        ci = checkins.get(t_str)
+        if ci and (ci.get("mood") or ci.get("symptoms")):
+            markers.add("log")
         m = get_metrics()
         if m["has_data"]:
             ns = m["next_start"]
             ne = ns + timedelta(days=m["avg_period"] - 1)
             if ns <= target <= ne:
                 markers.add("pred")
-            if target.date() == m["ovulation"].date():
-                markers.add("ovu")
-            elif m["fertile_start"] <= target <= m["fertile_end"]:
-                markers.add("fertile")
+            if show_fertility():
+                if target.date() == m["ovulation"].date():
+                    markers.add("ovu")
+                elif m["fertile_start"] <= target <= m["fertile_end"]:
+                    markers.add("fertile")
         return markers
 
-    # --- Модалка записи цикла и симптомов (со встроенным выбором даты) ---
     def open_record_sheet(record: dict | None = None):
         p = palette()
         base = record or next((r for r in records if r["start"] == selected_day_str), None)
@@ -960,7 +1224,6 @@ async def main(page: ft.Page):
         theme_name = THEMES[palette_key][lang]
         page.show_dialog(ft.SnackBar(ft.Text(t("theme_changed", name=theme_name))))
 
-    # --- Экран PIN ---
     def build_lock():
         p = palette()
         pin_field = ft.TextField(
@@ -1020,32 +1283,31 @@ async def main(page: ft.Page):
             margin=ft.Margin.only(top=70),
         )
 
-    # --- Мини-карточка метрики с иконкой ---
-    def metric_tile(p: dict, icon, icon_bg: str, icon_color: str, title: str, value: str):
+    def metric_tile(p: dict, icon, icon_bg: str, icon_color: str, title: str, value: str, val_size: int = 15):
         return ft.Container(
             content=ft.Row(
                 [
                     ft.Container(
                         content=ft.Icon(icon, size=18, color=icon_color),
-                        width=38,
-                        height=38,
-                        border_radius=13,
+                        width=36,
+                        height=36,
+                        border_radius=12,
                         bgcolor=icon_bg,
                         alignment=ft.Alignment.CENTER,
                     ),
                     ft.Column(
                         [
                             ft.Text(title, size=11, color=p["muted"], max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                            ft.Text(value, size=15, weight=ft.FontWeight.W_600, color=p["text"], max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                            ft.Text(value, size=val_size, weight=ft.FontWeight.W_600, color=p["text"], max_lines=1),
                         ],
                         spacing=1,
                         expand=True,
                     ),
                 ],
-                spacing=10,
+                spacing=9,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            padding=12,
+            padding=ft.Padding.symmetric(horizontal=10, vertical=12),
             bgcolor=p["surface"],
             border_radius=18,
             border=ft.Border.all(1, p["border"]),
@@ -1053,36 +1315,36 @@ async def main(page: ft.Page):
             expand=True,
         )
 
-    # --- Вкладка 0: Сегодня ---
     def build_today():
         nonlocal selected_day_str
         p = palette()
         m = get_metrics()
         today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         date_line = f"{t('weekdays_full')[today.weekday()]}, {today.day} {t('months_gen')[today.month]}"
+        ci = get_day_checkin(selected_day_str)
 
-        # Полоска текущей недели
         monday = today - timedelta(days=today.weekday())
         week_cells = []
         for i in range(7):
             d_dt = monday + timedelta(days=i)
             ds = d_dt.strftime("%Y-%m-%d")
             is_today = d_dt.date() == today.date()
+            is_sel = ds == selected_day_str
             markers = day_markers(d_dt)
             dot_color = "transparent"
             if "period" in markers:
-                dot_color = "#FFFFFF" if is_today else p["period"]
+                dot_color = "#FFFFFF" if (is_today or is_sel) else p["period"]
             elif "ovu" in markers:
-                dot_color = "#FFFFFF" if is_today else p["ovu_text"]
+                dot_color = "#FFFFFF" if (is_today or is_sel) else p["ovu_text"]
             elif "pred" in markers:
-                dot_color = "#FFFFFF" if is_today else p["accent"]
-            elif "fertile" in markers:
-                dot_color = "#FFFFFF" if is_today else p["muted"]
+                dot_color = "#FFFFFF" if (is_today or is_sel) else p["accent"]
+            elif "log" in markers:
+                dot_color = "#FFFFFF" if (is_today or is_sel) else ft.Colors.with_opacity(0.9, ft.Colors.WHITE)
 
             def tap_week_day(e, key=ds):
                 nonlocal selected_day_str
                 selected_day_str = key
-                open_record_sheet()
+                render()
 
             week_cells.append(
                 ft.Container(
@@ -1091,32 +1353,26 @@ async def main(page: ft.Page):
                             ft.Text(
                                 t("weekdays")[i],
                                 size=10,
-                                weight=ft.FontWeight.W_600 if is_today else ft.FontWeight.NORMAL,
-                                color="#FFFFFF" if is_today else ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
+                                weight=ft.FontWeight.W_600 if is_sel else ft.FontWeight.NORMAL,
+                                color="#FFFFFF" if is_sel else ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
                             ),
-                            ft.Text(
-                                str(d_dt.day),
-                                size=14,
-                                weight=ft.FontWeight.BOLD,
-                                color="#FFFFFF",
-                            ),
-                            ft.Container(
-                                width=5,
-                                height=5,
-                                border_radius=3,
-                                bgcolor=dot_color,
-                            ),
+                            ft.Text(str(d_dt.day), size=14, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+                            ft.Container(width=5, height=5, border_radius=3, bgcolor=dot_color),
                         ],
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                         spacing=2,
                     ),
                     expand=True,
-                    padding=ft.Padding.symmetric(vertical=7),
-                    border_radius=14,
-                    bgcolor=ft.Colors.with_opacity(0.28, ft.Colors.WHITE) if is_today else "transparent",
+                    padding=ft.Padding.symmetric(vertical=6),
+                    border_radius=13,
+                    bgcolor=(
+                        ft.Colors.with_opacity(0.32, ft.Colors.WHITE)
+                        if is_sel
+                        else (ft.Colors.with_opacity(0.14, ft.Colors.WHITE) if is_today else "transparent")
+                    ),
                     border=(
-                        ft.Border.all(1, ft.Colors.with_opacity(0.55, ft.Colors.WHITE))
-                        if is_today
+                        ft.Border.all(1.5, ft.Colors.with_opacity(0.75, ft.Colors.WHITE))
+                        if is_sel
                         else None
                     ),
                     on_click=tap_week_day,
@@ -1130,26 +1386,17 @@ async def main(page: ft.Page):
                         [
                             ft.Column(
                                 [
-                                    ft.Text(page.title, size=26, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
-                                    ft.Text(
-                                        date_line,
-                                        size=12,
-                                        color=ft.Colors.with_opacity(0.9, ft.Colors.WHITE),
-                                    ),
+                                    ft.Text(page.title, size=24, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+                                    ft.Text(date_line, size=12, color=ft.Colors.with_opacity(0.9, ft.Colors.WHITE)),
                                 ],
-                                spacing=2,
+                                spacing=1,
                                 expand=True,
                             ),
                             ft.Container(
-                                content=ft.Text(
-                                    m["regularity"],
-                                    size=11,
-                                    weight=ft.FontWeight.W_600,
-                                    color="#FFFFFF",
-                                ),
-                                padding=ft.Padding.symmetric(horizontal=11, vertical=6),
+                                content=ft.Text(m["regularity"], size=11, weight=ft.FontWeight.W_600, color="#FFFFFF"),
+                                padding=ft.Padding.symmetric(horizontal=10, vertical=5),
                                 bgcolor=ft.Colors.with_opacity(0.22, ft.Colors.WHITE),
-                                border_radius=20,
+                                border_radius=18,
                                 border=ft.Border.all(1, ft.Colors.with_opacity(0.32, ft.Colors.WHITE)),
                             ),
                             ft.IconButton(
@@ -1165,42 +1412,36 @@ async def main(page: ft.Page):
                     ),
                     ft.Row(week_cells, spacing=4),
                 ],
-                spacing=14,
+                spacing=10,
             ),
-            padding=ft.Padding.only(left=20, right=14, top=18, bottom=20),
+            padding=ft.Padding.only(left=18, right=12, top=12, bottom=14),
             gradient=ft.LinearGradient(
                 begin=ft.Alignment.TOP_LEFT,
                 end=ft.Alignment.BOTTOM_RIGHT,
                 colors=[p["hero_start"], p["hero_end"]],
             ),
-            border_radius=ft.BorderRadius.only(bottom_left=30, bottom_right=30),
-            shadow=card_shadow(p, 0.22, 20, 8),
+            border_radius=ft.BorderRadius.only(bottom_left=26, bottom_right=26),
+            shadow=card_shadow(p, 0.2, 16, 6),
         )
 
-        # Круглое кольцо цикла
         ring_color = p["period"] if m["phase_key"] == "menstruation" else p["accent"]
         if not m["has_data"]:
             ring_center = ft.Column(
                 [
                     ft.Container(
-                        content=ft.Icon(ft.Icons.SPA_OUTLINED, size=26, color=p["accent"]),
-                        width=46,
-                        height=46,
-                        border_radius=23,
+                        content=ft.Icon(ft.Icons.SPA_OUTLINED, size=24, color=p["accent"]),
+                        width=44,
+                        height=44,
+                        border_radius=22,
                         bgcolor=p["accent_soft"],
                         alignment=ft.Alignment.CENTER,
                     ),
                     ft.Text(t("welcome_title"), size=20, weight=ft.FontWeight.BOLD, color=p["text"]),
-                    ft.Text(
-                        t("welcome_sub"),
-                        size=12,
-                        color=p["muted"],
-                        text_align=ft.TextAlign.CENTER,
-                    ),
+                    ft.Text(t("welcome_sub"), size=12, color=p["muted"], text_align=ft.TextAlign.CENTER),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 alignment=ft.MainAxisAlignment.CENTER,
-                spacing=5,
+                spacing=4,
                 tight=True,
             )
             ring_value = 0.0
@@ -1210,7 +1451,11 @@ async def main(page: ft.Page):
                 sub_lbl = fmt_date(parse_date(records[0]["start"]))
             else:
                 main_lbl = t("day_of_cycle", d=m["cycle_day"])
-                if m["days_left"] > 0:
+                if not profile["regular"] and m["days_left"] >= -2 and m["days_left"] <= 14:
+                    lo = max(0, m["days_left"] - 2)
+                    hi = max(1, m["days_left"] + 2)
+                    sub_lbl = t("in_range", a=lo, b=hi) if m["days_left"] >= 0 else t("soon_expected")
+                elif m["days_left"] > 0:
                     sub_lbl = t("in_days", d=m["days_left"])
                 elif m["days_left"] == 0:
                     sub_lbl = t("today_expected")
@@ -1232,14 +1477,8 @@ async def main(page: ft.Page):
                         bgcolor=p["accent_soft"],
                         border_radius=12,
                     ),
-                    ft.Text(main_lbl, size=28, weight=ft.FontWeight.BOLD, color=p["text"]),
-                    ft.Text(
-                        sub_lbl,
-                        size=12,
-                        weight=ft.FontWeight.W_600,
-                        color=p["muted"],
-                        text_align=ft.TextAlign.CENTER,
-                    ),
+                    ft.Text(main_lbl, size=27, weight=ft.FontWeight.BOLD, color=p["text"]),
+                    ft.Text(sub_lbl, size=12, weight=ft.FontWeight.W_600, color=p["muted"], text_align=ft.TextAlign.CENTER),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 alignment=ft.MainAxisAlignment.CENTER,
@@ -1255,40 +1494,35 @@ async def main(page: ft.Page):
                         [
                             ft.ProgressRing(
                                 value=ring_value,
-                                width=192,
-                                height=192,
-                                stroke_width=14,
+                                width=184,
+                                height=184,
+                                stroke_width=13,
                                 color=ring_color,
                                 bgcolor=p["surface_alt"],
                                 stroke_cap=ft.StrokeCap.ROUND,
                                 year_2023=True,
                             ),
                             ft.Container(
-                                width=192,
-                                height=192,
+                                width=184,
+                                height=184,
                                 alignment=ft.Alignment.CENTER,
-                                padding=ft.Padding.all(20),
+                                padding=ft.Padding.all(18),
                                 content=ring_center,
                             ),
                         ],
-                        width=192,
-                        height=192,
+                        width=184,
+                        height=184,
                     ),
-                    ft.Text(
-                        m["phase_desc"],
-                        size=13,
-                        color=p["muted"],
-                        text_align=ft.TextAlign.CENTER,
-                    ),
+                    ft.Text(m["phase_desc"], size=12.5, color=p["muted"], text_align=ft.TextAlign.CENTER),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=12,
+                spacing=10,
             ),
-            padding=ft.Padding.symmetric(horizontal=16, vertical=20),
+            padding=ft.Padding.symmetric(horizontal=16, vertical=18),
             bgcolor=p["surface"],
-            border_radius=26,
+            border_radius=24,
             border=ft.Border.all(1, p["border"]),
-            shadow=card_shadow(p, 0.08, 18, 6),
+            shadow=card_shadow(p, 0.08, 16, 5),
         )
 
         cta = ft.Button(
@@ -1303,10 +1537,219 @@ async def main(page: ft.Page):
             on_click=lambda e: open_record_sheet(),
             style=ft.ButtonStyle(
                 bgcolor=p["accent"],
-                padding=ft.Padding.symmetric(vertical=15),
-                shape=ft.RoundedRectangleBorder(radius=20),
+                padding=ft.Padding.symmetric(vertical=14),
+                shape=ft.RoundedRectangleBorder(radius=18),
                 elevation=2,
             ),
+        )
+
+        food_tip, move_tip, support_tip = get_daily_tip(m, ci)
+        tip_rows = [
+            ft.Row(
+                [
+                    ft.Icon(ft.Icons.AUTO_AWESOME_OUTLINED, color=p["accent"], size=19),
+                    ft.Text(t("tip_title"), size=15, weight=ft.FontWeight.BOLD, color=p["text"], expand=True),
+                ],
+                spacing=8,
+            ),
+            ft.Row(
+                [
+                    ft.Icon(ft.Icons.SPA_OUTLINED, color=p["accent"], size=16),
+                    ft.Column(
+                        [
+                            ft.Text(t("tip_food"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
+                            ft.Text(food_tip, size=12.5, color=p["text"]),
+                        ],
+                        spacing=1,
+                        expand=True,
+                    ),
+                ],
+                spacing=10,
+                vertical_alignment=ft.CrossAxisAlignment.START,
+            ),
+            ft.Row(
+                [
+                    ft.Icon(ft.Icons.DIRECTIONS_WALK, color=p["accent"], size=16),
+                    ft.Column(
+                        [
+                            ft.Text(t("tip_move"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
+                            ft.Text(move_tip, size=12.5, color=p["text"]),
+                        ],
+                        spacing=1,
+                        expand=True,
+                    ),
+                ],
+                spacing=10,
+                vertical_alignment=ft.CrossAxisAlignment.START,
+            ),
+        ]
+        if support_tip:
+            tip_rows.append(
+                ft.Container(
+                    content=ft.Row(
+                        [
+                            ft.Icon(ft.Icons.FAVORITE_OUTLINE, color=p["accent"], size=15),
+                            ft.Text(support_tip, size=12, color=p["text"], expand=True),
+                        ],
+                        spacing=8,
+                        vertical_alignment=ft.CrossAxisAlignment.START,
+                    ),
+                    padding=10,
+                    bgcolor=p["accent_soft"],
+                    border_radius=12,
+                )
+            )
+        tip_rows.append(ft.Text(t("tip_disclaimer"), size=10, color=p["muted"]))
+
+        tip_card = ft.Container(
+            content=ft.Column(tip_rows, spacing=9),
+            padding=15,
+            bgcolor=p["surface"],
+            border_radius=20,
+            border=ft.Border.all(1, p["border"]),
+            shadow=card_shadow(p, 0.06, 12, 4),
+        )
+
+        async def save_ci_field(field: str, value):
+            cur = get_day_checkin(selected_day_str)
+            cur[field] = value
+            checkins[selected_day_str] = cur
+            await persist_checkins()
+            render()
+
+        def make_mood_handler(mk: str):
+            async def _h(e):
+                cur = get_day_checkin(selected_day_str)
+                await save_ci_field("mood", "" if cur["mood"] == mk else mk)
+            return _h
+
+        def make_energy_handler(lv: int):
+            async def _h(e):
+                cur = get_day_checkin(selected_day_str)
+                await save_ci_field("energy", 0 if cur["energy"] == lv else lv)
+            return _h
+
+        def make_water_handler(delta: int):
+            async def _h(e):
+                cur = get_day_checkin(selected_day_str)
+                await save_ci_field("water", max(0, min(14, cur["water"] + delta)))
+            return _h
+
+        def make_ci_sym_handler(sk: str):
+            async def _h(e):
+                cur = get_day_checkin(selected_day_str)
+                syms = list(cur["symptoms"])
+                if sk in syms:
+                    syms.remove(sk)
+                else:
+                    syms.append(sk)
+                await save_ci_field("symptoms", syms)
+            return _h
+
+        mood_row = ft.Row(
+            [
+                ft.Container(
+                    content=ft.Text(emoji, size=20),
+                    width=42,
+                    height=42,
+                    border_radius=14,
+                    bgcolor=p["accent_soft"] if ci["mood"] == mk else p["surface_alt"],
+                    border=ft.Border.all(1.5, p["accent"]) if ci["mood"] == mk else ft.Border.all(1, p["border"]),
+                    alignment=ft.Alignment.CENTER,
+                    on_click=make_mood_handler(mk),
+                )
+                for mk, emoji in MOOD_ITEMS
+            ],
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+        )
+
+        energy_row = ft.Row(
+            [
+                ft.Text(t("checkin_energy"), size=12, color=p["muted"], width=66),
+                ft.Row(
+                    [
+                        ft.Container(
+                            content=ft.Text(
+                                str(lv),
+                                size=12,
+                                weight=ft.FontWeight.W_600,
+                                color="#FFFFFF" if ci["energy"] == lv else p["text"],
+                            ),
+                            width=28,
+                            height=28,
+                            border_radius=9,
+                            bgcolor=p["accent"] if ci["energy"] == lv else p["surface_alt"],
+                            alignment=ft.Alignment.CENTER,
+                            on_click=make_energy_handler(lv),
+                        )
+                        for lv in range(1, 6)
+                    ],
+                    spacing=5,
+                ),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+        water_row = ft.Row(
+            [
+                ft.Text(t("checkin_water"), size=12, color=p["muted"], width=66),
+                ft.Row(
+                    [
+                        ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_water_handler(-1)),
+                        ft.Text(f"💧 {ci['water']}/8", size=13, weight=ft.FontWeight.W_600, color=p["text"]),
+                        ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_water_handler(1)),
+                    ],
+                    spacing=0,
+                    tight=True,
+                ),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+        ci_sym_row = ft.Row(
+            [
+                ft.Container(
+                    content=ft.Text(
+                        t(f"sym_{sk}"),
+                        size=11.5,
+                        color=p["accent"] if sk in ci["symptoms"] else p["muted"],
+                        weight=ft.FontWeight.W_600 if sk in ci["symptoms"] else ft.FontWeight.NORMAL,
+                    ),
+                    padding=ft.Padding.symmetric(horizontal=10, vertical=5),
+                    bgcolor=p["accent_soft"] if sk in ci["symptoms"] else p["surface_alt"],
+                    border=ft.Border.all(1, p["accent"] if sk in ci["symptoms"] else p["border"]),
+                    border_radius=14,
+                    on_click=make_ci_sym_handler(sk),
+                )
+                for sk in SYMPTOM_KEYS
+            ],
+            wrap=True,
+            spacing=6,
+            run_spacing=6,
+        )
+
+        checkin_card = ft.Container(
+            content=ft.Column(
+                [
+                    ft.Text(
+                        t("checkin_title", date=fmt_short(parse_date(selected_day_str))),
+                        size=15,
+                        weight=ft.FontWeight.BOLD,
+                        color=p["text"],
+                    ),
+                    mood_row,
+                    ft.Row([energy_row], wrap=True),
+                    water_row,
+                    ft.Text(t("checkin_syms"), size=12, color=p["muted"]),
+                    ci_sym_row,
+                ],
+                spacing=8,
+            ),
+            padding=15,
+            bgcolor=p["surface"],
+            border_radius=20,
+            border=ft.Border.all(1, p["border"]),
+            shadow=card_shadow(p, 0.06, 12, 4),
         )
 
         reminder_banner = None
@@ -1327,35 +1770,51 @@ async def main(page: ft.Page):
                 ),
                 padding=12,
                 bgcolor=p["accent_soft"],
-                border_radius=18,
+                border_radius=16,
                 border=ft.Border.all(1, p["accent"]),
             )
 
         next_val = fmt_short(m["next_start"]) if m["next_start"] else "—"
-        avg_val = f"{m['avg_cycle']} {t('days_short')}" if m["has_data"] else f"~28 {t('days_short')}"
-        ovu_val = fmt_short(m["ovulation"]) if m["ovulation"] else "—"
-        fert_val = (
-            f"{fmt_short(m['fertile_start'])}–{fmt_short(m['fertile_end'])}"
-            if m["fertile_start"]
-            else "—"
-        )
+        if m["next_start"] and not profile["regular"]:
+            n_lo = m["next_start"] - timedelta(days=2)
+            n_hi = m["next_start"] + timedelta(days=2)
+            next_val = f"{fmt_short(n_lo)}–{fmt_short(n_hi)}"
+        next_size = 12 if ("–" in next_val) else 15
+        avg_val = f"{m['avg_cycle']} {t('days_short')}"
+
+        if show_fertility():
+            ovu_val = fmt_short(m["ovulation"]) if m["ovulation"] else "—"
+            fert_val = (
+                f"{fmt_short(m['fertile_start'])}–{fmt_short(m['fertile_end'])}"
+                if m["fertile_start"]
+                else "—"
+            )
+            row2 = ft.Row(
+                [
+                    metric_tile(p, ft.Icons.AUTO_AWESOME_OUTLINED, p["ovu"], p["ovu_text"], t("ovu_short"), ovu_val),
+                    metric_tile(p, ft.Icons.FAVORITE_OUTLINE, p["fertile"], p["accent"], t("fert_short"), fert_val, val_size=12),
+                ],
+                spacing=10,
+            )
+        else:
+            row2 = ft.Row(
+                [
+                    metric_tile(p, ft.Icons.WATER_DROP_OUTLINED, p["surface_alt"], p["period"], t("dur_short"), f"{m['avg_period']} {t('days_short')}"),
+                    metric_tile(p, ft.Icons.CHECK_CIRCLE_OUTLINE, p["accent_soft"], p["accent"], t("reg_short"), m["regularity"], val_size=13),
+                ],
+                spacing=10,
+            )
 
         metrics_grid = ft.Column(
             [
                 ft.Row(
                     [
-                        metric_tile(p, ft.Icons.CALENDAR_MONTH_OUTLINED, p["pred"], p["pred_text"], t("next_period"), next_val),
-                        metric_tile(p, ft.Icons.LOOP, p["surface_alt"], p["accent"], t("avg_cycle"), avg_val),
+                        metric_tile(p, ft.Icons.CALENDAR_MONTH_OUTLINED, p["pred"], p["pred_text"], t("next_short"), next_val, val_size=next_size),
+                        metric_tile(p, ft.Icons.LOOP, p["surface_alt"], p["accent"], t("avg_short"), avg_val),
                     ],
                     spacing=10,
                 ),
-                ft.Row(
-                    [
-                        metric_tile(p, ft.Icons.AUTO_AWESOME_OUTLINED, p["ovu"], p["ovu_text"], t("ovulation"), ovu_val),
-                        metric_tile(p, ft.Icons.FAVORITE_OUTLINE, p["fertile"], p["accent"], t("fertile"), fert_val),
-                    ],
-                    spacing=10,
-                ),
+                row2,
             ],
             spacing=10,
         )
@@ -1374,12 +1833,7 @@ async def main(page: ft.Page):
                     content=ft.Row(
                         [
                             ft.Icon(ft.Icons.WATER_DROP_OUTLINED, color=p["accent"], size=22),
-                            ft.Text(
-                                t("empty_history"),
-                                size=13,
-                                color=p["muted"],
-                                expand=True,
-                            ),
+                            ft.Text(t("empty_history"), size=13, color=p["muted"], expand=True),
                         ],
                         spacing=12,
                     ),
@@ -1441,7 +1895,7 @@ async def main(page: ft.Page):
                                     on_click=make_del_handler(r["start"]),
                                 ),
                             ],
-                            spacing=8,
+                            spacing=6,
                             vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         ),
                         padding=ft.Padding.symmetric(horizontal=12, vertical=10),
@@ -1458,6 +1912,8 @@ async def main(page: ft.Page):
         body_items.extend(
             [
                 metrics_grid,
+                tip_card,
+                checkin_card,
                 ft.Text(t("history"), size=17, weight=ft.FontWeight.BOLD, color=p["text"]),
                 *history_cards,
             ]
@@ -1467,15 +1923,16 @@ async def main(page: ft.Page):
             [
                 hero,
                 ft.Container(
-                    content=ft.Column(body_items, spacing=14),
-                    padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
+                    content=ft.Column(body_items, spacing=13, scroll=ft.ScrollMode.ADAPTIVE),
+                    padding=ft.Padding.only(left=16, right=16, top=14, bottom=16),
+                    expand=True,
                 ),
             ],
             spacing=0,
+            expand=True,
         )
-
-    # --- Вкладка 1: Календарь ---
-    def build_calendar():
+        
+def build_calendar():
         nonlocal view_month, selected_day_str
         p = palette()
 
@@ -1545,6 +2002,7 @@ async def main(page: ft.Page):
             weeks.append(ft.Row(cells, spacing=4))
 
         rec = next((r for r in records if r["start"] == selected_day_str), None)
+        ci = get_day_checkin(selected_day_str)
         details = [fmt_date(parse_date(selected_day_str))]
         if rec:
             details.append(
@@ -1554,6 +2012,24 @@ async def main(page: ft.Page):
                 details.append(f"{t('symptoms')}: " + ", ".join(t(f"sym_{s}") for s in rec["symptoms"]))
             if rec.get("note"):
                 details.append(f"{t('note')}: {rec['note']}")
+        if ci["mood"] or ci["energy"] or ci["water"]:
+            emoji_map = dict(MOOD_ITEMS)
+            parts = []
+            if ci["mood"]:
+                parts.append(emoji_map.get(ci["mood"], ""))
+            if ci["energy"]:
+                parts.append(f"{t('checkin_energy')}: {ci['energy']}/5")
+            if ci["water"]:
+                parts.append(f"💧 {ci['water']}/8")
+            details.append(" • ".join(parts))
+
+        legend_items = [
+            ft.Text(f"● {t('legend_period')}", size=11, color=p["period"], weight=ft.FontWeight.W_600),
+            ft.Text(f"● {t('legend_pred')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600),
+        ]
+        if show_fertility():
+            legend_items.append(ft.Text(f"● {t('legend_ovu')}", size=11, color=p["ovu_text"], weight=ft.FontWeight.W_600))
+        legend_items.append(ft.Text(f"• {t('legend_log')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600))
 
         return ft.Container(
             content=ft.Column(
@@ -1582,21 +2058,9 @@ async def main(page: ft.Page):
                         ]
                     ),
                     *weeks,
-                    ft.Row(
-                        [
-                            ft.Text(f"● {t('legend_period')}", size=11, color=p["period"], weight=ft.FontWeight.W_600),
-                            ft.Text(f"● {t('legend_pred')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600),
-                            ft.Text(f"● {t('legend_ovu')}", size=11, color=p["ovu_text"], weight=ft.FontWeight.W_600),
-                            ft.Text(f"• {t('legend_log')}", size=11, color=p["accent"], weight=ft.FontWeight.W_600),
-                        ],
-                        spacing=12,
-                        wrap=True,
-                    ),
+                    ft.Row(legend_items, spacing=12, wrap=True),
                     ft.Container(
-                        content=ft.Column(
-                            [ft.Text(x, size=13, color=p["text"]) for x in details],
-                            spacing=4,
-                        ),
+                        content=ft.Column([ft.Text(x, size=13, color=p["text"]) for x in details], spacing=4),
                         padding=16,
                         bgcolor=p["surface"],
                         border_radius=18,
@@ -1615,11 +2079,12 @@ async def main(page: ft.Page):
                     ),
                 ],
                 spacing=12,
+                scroll=ft.ScrollMode.ADAPTIVE,
             ),
-            padding=ft.Padding.only(left=16, right=16, top=12, bottom=24),
+            padding=ft.Padding.only(left=16, right=16, top=12, bottom=16),
+            expand=True,
         )
 
-    # --- Вкладка 2: Напоминания и закупки ---
     def build_prep():
         nonlocal remind_days
         p = palette()
@@ -1721,16 +2186,8 @@ async def main(page: ft.Page):
                                 remind_label,
                                 ft.Row(
                                     [
-                                        ft.IconButton(
-                                            ft.Icons.REMOVE_CIRCLE_OUTLINE,
-                                            icon_color=p["accent"],
-                                            on_click=make_remind_handler(-1),
-                                        ),
-                                        ft.IconButton(
-                                            ft.Icons.ADD_CIRCLE_OUTLINE,
-                                            icon_color=p["accent"],
-                                            on_click=make_remind_handler(1),
-                                        ),
+                                        ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_color=p["accent"], on_click=make_remind_handler(-1)),
+                                        ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_color=p["accent"], on_click=make_remind_handler(1)),
                                     ],
                                     spacing=0,
                                     tight=True,
@@ -1763,11 +2220,12 @@ async def main(page: ft.Page):
                     ft.TextButton(t("reset_checks"), on_click=reset_supplies),
                 ],
                 spacing=12,
+                scroll=ft.ScrollMode.ADAPTIVE,
             ),
-            padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
+            padding=ft.Padding.only(left=16, right=16, top=16, bottom=16),
+            expand=True,
         )
 
-    # --- Вкладка 3: Настройки ---
     def build_settings():
         nonlocal lang, theme_mode_key, palette_key, pin_code, discreet_mode, unlocked
         p = palette()
@@ -1788,6 +2246,99 @@ async def main(page: ft.Page):
             border_radius=14,
         )
         status = ft.Text("", size=12, color="#10B981")
+
+        def make_profile_stepper(field: str, lo: int, hi: int, delta: int):
+            async def _step(e):
+                profile[field] = max(lo, min(hi, int(profile[field]) + delta))
+                await persist_profile()
+                render()
+            return _step
+
+        def stepper_row(label: str, field: str, lo: int, hi: int, suffix: str = ""):
+            val_txt = f"{profile[field]} {suffix}".strip()
+            return ft.Row(
+                [
+                    ft.Text(label, size=13, color=p["text"], expand=True),
+                    ft.Row(
+                        [
+                            ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_profile_stepper(field, lo, hi, -1)),
+                            ft.Container(
+                                content=ft.Text(val_txt, size=13, weight=ft.FontWeight.BOLD, color=p["text"]),
+                                width=54,
+                                alignment=ft.Alignment.CENTER,
+                            ),
+                            ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_profile_stepper(field, lo, hi, 1)),
+                        ],
+                        spacing=0,
+                        tight=True,
+                    ),
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            )
+
+        async def toggle_regular(e):
+            profile["regular"] = bool(e.control.value)
+            await persist_profile()
+            render()
+
+        async def toggle_pill(e):
+            profile["on_pill"] = bool(e.control.value)
+            await persist_profile()
+            render()
+
+        def make_goal_handler(gk: str):
+            async def _set(e):
+                profile["goal"] = gk
+                await persist_profile()
+                render()
+            return _set
+
+        age_hint = (
+            t("prof_age_teen")
+            if profile["age"] < 20
+            else (t("prof_age_40") if profile["age"] >= 40 else t("prof_age_mid"))
+        )
+
+        profile_card = ft.Container(
+            content=ft.Column(
+                [
+                    ft.Text(t("profile_title"), size=15, weight=ft.FontWeight.BOLD, color=p["text"]),
+                    stepper_row(t("prof_age"), "age", 12, 65, ""),
+                    ft.Text(age_hint, size=11, color=p["muted"]),
+                    ft.Divider(color=p["border"], height=8),
+                    stepper_row(t("prof_cycle"), "base_cycle", 21, 45, t("days_short")),
+                    stepper_row(t("prof_period"), "base_period", 2, 10, t("days_short")),
+                    stepper_row(t("prof_luteal"), "luteal_days", 10, 17, t("days_short")),
+                    ft.Divider(color=p["border"], height=8),
+                    ft.Text(t("prof_goal"), size=12, color=p["muted"]),
+                    ft.Row(
+                        [
+                            ft.Button(
+                                t(f"goal_{gk}"),
+                                on_click=make_goal_handler(gk),
+                                style=ft.ButtonStyle(
+                                    bgcolor=p["accent"] if profile["goal"] == gk else p["surface_alt"],
+                                    color="#FFFFFF" if profile["goal"] == gk else p["text"],
+                                    shape=ft.RoundedRectangleBorder(radius=12),
+                                    padding=ft.Padding.symmetric(horizontal=6, vertical=10),
+                                ),
+                                expand=True,
+                            )
+                            for gk in GOAL_KEYS
+                        ],
+                        spacing=6,
+                    ),
+                    ft.Switch(label=t("prof_regular"), value=profile["regular"], active_color=p["accent"], on_change=toggle_regular),
+                    ft.Switch(label=t("prof_pill"), value=profile["on_pill"], active_color=p["accent"], on_change=toggle_pill),
+                ],
+                spacing=6,
+            ),
+            padding=16,
+            bgcolor=p["surface"],
+            border_radius=20,
+            border=ft.Border.all(1, p["border"]),
+            shadow=card_shadow(p, 0.06, 12, 4),
+        )
 
         def make_lang_handler(new_lang: str):
             async def _set(e):
@@ -1816,7 +2367,6 @@ async def main(page: ft.Page):
         palette_cards = []
         for pk in PALETTE_ORDER:
             meta = THEMES[pk]
-            sw = meta[theme_mode_key]
             is_active = pk == palette_key
             palette_cards.append(
                 ft.Container(
@@ -1831,11 +2381,7 @@ async def main(page: ft.Page):
                                     end=ft.Alignment.BOTTOM_RIGHT,
                                     colors=[meta["day"]["hero_start"], meta["day"]["hero_end"]],
                                 ),
-                                content=(
-                                    ft.Icon(ft.Icons.CHECK, size=14, color="#FFFFFF")
-                                    if is_active
-                                    else None
-                                ),
+                                content=ft.Icon(ft.Icons.CHECK, size=14, color="#FFFFFF") if is_active else None,
                                 alignment=ft.Alignment.CENTER,
                             ),
                             ft.Text(
@@ -1888,6 +2434,7 @@ async def main(page: ft.Page):
             content=ft.Column(
                 [
                     ft.Text(t("tab_settings"), size=22, weight=ft.FontWeight.BOLD, color=p["text"]),
+                    profile_card,
                     ft.Container(
                         content=ft.Column(
                             [
@@ -2006,8 +2553,10 @@ async def main(page: ft.Page):
                     ),
                 ],
                 spacing=14,
+                scroll=ft.ScrollMode.ADAPTIVE,
             ),
-            padding=ft.Padding.only(left=16, right=16, top=16, bottom=24),
+            padding=ft.Padding.only(left=16, right=16, top=16, bottom=16),
+            expand=True,
         )
 
     def switch_tab(idx: int):
@@ -2026,7 +2575,7 @@ async def main(page: ft.Page):
         page.controls.clear()
         if not unlocked:
             page.navigation_bar = None
-            page.add(ft.SafeArea(build_lock()))
+            page.add(ft.SafeArea(build_lock(), expand=True))
             page.update()
             return
 
@@ -2062,7 +2611,7 @@ async def main(page: ft.Page):
             ],
         )
 
-        page.add(ft.SafeArea(content))
+        page.add(ft.SafeArea(content, bottom=False, expand=True))
         page.update()
 
     render()
