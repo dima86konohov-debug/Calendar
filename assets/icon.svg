@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D46E90"/>
+      <stop offset="55%" stop-color="#E590AA"/>
+      <stop offset="100%" stop-color="#F2B4C5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="520" r="380" fill="url(#glow)"/>
+
+  <circle cx="512" cy="525" r="295" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-opacity="0.32"/>
+
+  <circle cx="512" cy="285" r="22" fill="#FFFFFF"/>
+
+  <path d="M 498 648 C 390 660 300 595 288 492 C 370 500 455 560 498 648 Z" fill="#FFFFFF" fill-opacity="0.76"/>
+  <path d="M 526 648 C 634 660 724 595 736 492 C 654 500 569 560 526 648 Z" fill="#FFFFFF" fill-opacity="0.76"/>
+
+  <path d="M 505 645 C 415 620 355 515 390 400 C 445 450 495 535 505 645 Z" fill="#FFFFFF" fill-opacity="0.90"/>
+  <path d="M 519 645 C 609 620 669 515 634 400 C 579 450 529 535 519 645 Z" fill="#FFFFFF" fill-opacity="0.90"/>
+
+  <path d="M 512 340 C 588 432 588 566 512 648 C 436 566 436 432 512 340 Z" fill="#FFFFFF"/>
+
+  <path d="M 355 686 Q 512 752 669 686" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-opacity="0.88"/>
+</svg>
