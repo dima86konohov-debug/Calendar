@@ -1,7 +1,7 @@
 [project]
-name = "luna-cycle-tracker"
-version = "1.0.0"
-description = "Cycle & wellness tracker"
+name = "aura-cycle-tracker"
+version = "1.1.0"
+description = "Women's cycle and wellness tracker"
 requires-python = ">=3.10"
 dependencies = [
     "flet>=1.1,<2.0",
@@ -9,11 +9,11 @@ dependencies = [
 
 [tool.flet]
 org = "com.example"
-product = "Luna"
-company = "Luna"
+product = "Аура"
+company = "Aura"
 
 [tool.flet.app]
 path = "src"
 
 [tool.flet.web]
-pwa_short_name = "Luna"
+pwa_short_name = "Аура"
