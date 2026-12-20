@@ -22,6 +22,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Convert SVG icon to PNG
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          mkdir -p src/assets
+          if [ -f src/assets/icon.svg ]; then
+            rsvg-convert -w 1024 -h 1024 src/assets/icon.svg -o src/assets/icon.png
+          elif [ -f assets/icon.svg ]; then
+            rsvg-convert -w 1024 -h 1024 assets/icon.svg -o src/assets/icon.png
+          else
+            echo "::error::icon.svg not found in src/assets/ or assets/!"
+            exit 1
+          fi
+          ls -lh src/assets/icon.png
+
       - name: Build APK
         id: build
         uses: flet-dev/flet-build-action@v1
@@ -44,6 +58,20 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Convert SVG icon to PNG
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          mkdir -p src/assets
+          if [ -f src/assets/icon.svg ]; then
+            rsvg-convert -w 1024 -h 1024 src/assets/icon.svg -o src/assets/icon.png
+          elif [ -f assets/icon.svg ]; then
+            rsvg-convert -w 1024 -h 1024 assets/icon.svg -o src/assets/icon.png
+          else
+            echo "::error::icon.svg not found in src/assets/ or assets/!"
+            exit 1
+          fi
+          ls -lh src/assets/icon.png
 
       - name: Build Web PWA
         id: build
