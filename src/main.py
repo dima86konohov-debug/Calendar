@@ -1555,66 +1555,73 @@ async def main(page: ft.Page):
             ),
         )
 
-        food_tip, move_tip, support_tip = get_daily_tip(m, ci)
-        tip_rows = [
-            ft.Row(
-                [
-                    ft.Icon(ft.Icons.AUTO_AWESOME_OUTLINED, color=p["accent"], size=19),
-                    ft.Text(t("tip_title"), size=15, weight=ft.FontWeight.BOLD, color=p["text"], expand=True),
-                ],
-                spacing=8,
-            ),
-            ft.Row(
-                [
-                    ft.Icon(ft.Icons.SPA_OUTLINED, color=p["accent"], size=16),
-                    ft.Column(
-                        [
-                            ft.Text(t("tip_food"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
-                            ft.Text(food_tip, size=12.5, color=p["text"]),
-                        ],
-                        spacing=1,
-                        expand=True,
-                    ),
-                ],
-                spacing=10,
-                vertical_alignment=ft.CrossAxisAlignment.START,
-            ),
-            ft.Row(
-                [
-                    ft.Icon(ft.Icons.DIRECTIONS_WALK, color=p["accent"], size=16),
-                    ft.Column(
-                        [
-                            ft.Text(t("tip_move"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
-                            ft.Text(move_tip, size=12.5, color=p["text"]),
-                        ],
-                        spacing=1,
-                        expand=True,
-                    ),
-                ],
-                spacing=10,
-                vertical_alignment=ft.CrossAxisAlignment.START,
-            ),
-        ]
-        if support_tip:
-            tip_rows.append(
-                ft.Container(
-                    content=ft.Row(
-                        [
-                            ft.Icon(ft.Icons.FAVORITE_OUTLINE, color=p["accent"], size=15),
-                            ft.Text(support_tip, size=12, color=p["text"], expand=True),
-                        ],
-                        spacing=8,
-                        vertical_alignment=ft.CrossAxisAlignment.START,
-                    ),
-                    padding=10,
-                    bgcolor=p["accent_soft"],
-                    border_radius=12,
+        tip_col = ft.Column(spacing=9)
+
+        def rebuild_tip_ui():
+            cur_ci = get_day_checkin(selected_day_str)
+            food_tip, move_tip, support_tip = get_daily_tip(m, cur_ci)
+            rows = [
+                ft.Row(
+                    [
+                        ft.Icon(ft.Icons.AUTO_AWESOME_OUTLINED, color=p["accent"], size=19),
+                        ft.Text(t("tip_title"), size=15, weight=ft.FontWeight.BOLD, color=p["text"], expand=True),
+                    ],
+                    spacing=8,
+                ),
+                ft.Row(
+                    [
+                        ft.Icon(ft.Icons.SPA_OUTLINED, color=p["accent"], size=16),
+                        ft.Column(
+                            [
+                                ft.Text(t("tip_food"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
+                                ft.Text(food_tip, size=12.5, color=p["text"]),
+                            ],
+                            spacing=1,
+                            expand=True,
+                        ),
+                    ],
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.START,
+                ),
+                ft.Row(
+                    [
+                        ft.Icon(ft.Icons.DIRECTIONS_WALK, color=p["accent"], size=16),
+                        ft.Column(
+                            [
+                                ft.Text(t("tip_move"), size=11, weight=ft.FontWeight.W_600, color=p["muted"]),
+                                ft.Text(move_tip, size=12.5, color=p["text"]),
+                            ],
+                            spacing=1,
+                            expand=True,
+                        ),
+                    ],
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.START,
+                ),
+            ]
+            if support_tip:
+                rows.append(
+                    ft.Container(
+                        content=ft.Row(
+                            [
+                                ft.Icon(ft.Icons.FAVORITE_OUTLINE, color=p["accent"], size=15),
+                                ft.Text(support_tip, size=12, color=p["text"], expand=True),
+                            ],
+                            spacing=8,
+                            vertical_alignment=ft.CrossAxisAlignment.START,
+                        ),
+                        padding=10,
+                        bgcolor=p["accent_soft"],
+                        border_radius=12,
+                    )
                 )
-            )
-        tip_rows.append(ft.Text(t("tip_disclaimer"), size=10, color=p["muted"]))
+            rows.append(ft.Text(t("tip_disclaimer"), size=10, color=p["muted"]))
+            tip_col.controls = rows
+
+        rebuild_tip_ui()
 
         tip_card = ft.Container(
-            content=ft.Column(tip_rows, spacing=9),
+            content=tip_col,
             padding=15,
             bgcolor=p["surface"],
             border_radius=20,
@@ -1622,12 +1629,19 @@ async def main(page: ft.Page):
             shadow=card_shadow(p, 0.06, 12, 4),
         )
 
+        mood_row = ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
+        energy_pills = ft.Row(spacing=5)
+        water_text = ft.Text(size=13, weight=ft.FontWeight.W_600, color=p["text"])
+        ci_sym_row = ft.Row(wrap=True, spacing=6, run_spacing=6)
+
         async def save_ci_field(field: str, value):
             cur = get_day_checkin(selected_day_str)
             cur[field] = value
             checkins[selected_day_str] = cur
             await persist_checkins()
-            render()
+            rebuild_checkin_ui()
+            rebuild_tip_ui()
+            page.update()
 
         def make_mood_handler(mk: str):
             async def _h(e):
@@ -1658,46 +1672,62 @@ async def main(page: ft.Page):
                 await save_ci_field("symptoms", syms)
             return _h
 
-        mood_row = ft.Row(
-            [
+        def rebuild_checkin_ui():
+            cur_ci = get_day_checkin(selected_day_str)
+            mood_row.controls = [
                 ft.Container(
                     content=ft.Text(emoji, size=20),
                     width=42,
                     height=42,
                     border_radius=14,
-                    bgcolor=p["accent_soft"] if ci["mood"] == mk else p["surface_alt"],
-                    border=ft.Border.all(1.5, p["accent"]) if ci["mood"] == mk else ft.Border.all(1, p["border"]),
+                    bgcolor=p["accent_soft"] if cur_ci["mood"] == mk else p["surface_alt"],
+                    border=ft.Border.all(1.5, p["accent"]) if cur_ci["mood"] == mk else ft.Border.all(1, p["border"]),
                     alignment=ft.Alignment.CENTER,
                     on_click=make_mood_handler(mk),
                 )
                 for mk, emoji in MOOD_ITEMS
-            ],
-            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-        )
+            ]
+            energy_pills.controls = [
+                ft.Container(
+                    content=ft.Text(
+                        str(lv),
+                        size=12,
+                        weight=ft.FontWeight.W_600,
+                        color="#FFFFFF" if cur_ci["energy"] == lv else p["text"],
+                    ),
+                    width=28,
+                    height=28,
+                    border_radius=9,
+                    bgcolor=p["accent"] if cur_ci["energy"] == lv else p["surface_alt"],
+                    alignment=ft.Alignment.CENTER,
+                    on_click=make_energy_handler(lv),
+                )
+                for lv in range(1, 6)
+            ]
+            water_text.value = f"💧 {cur_ci['water']}/8"
+            ci_sym_row.controls = [
+                ft.Container(
+                    content=ft.Text(
+                        t(f"sym_{sk}"),
+                        size=11.5,
+                        color=p["accent"] if sk in cur_ci["symptoms"] else p["muted"],
+                        weight=ft.FontWeight.W_600 if sk in cur_ci["symptoms"] else ft.FontWeight.NORMAL,
+                    ),
+                    padding=ft.Padding.symmetric(horizontal=10, vertical=5),
+                    bgcolor=p["accent_soft"] if sk in cur_ci["symptoms"] else p["surface_alt"],
+                    border=ft.Border.all(1, p["accent"] if sk in cur_ci["symptoms"] else p["border"]),
+                    border_radius=14,
+                    on_click=make_ci_sym_handler(sk),
+                )
+                for sk in SYMPTOM_KEYS
+            ]
+
+        rebuild_checkin_ui()
 
         energy_row = ft.Row(
             [
                 ft.Text(t("checkin_energy"), size=12, color=p["muted"], width=66),
-                ft.Row(
-                    [
-                        ft.Container(
-                            content=ft.Text(
-                                str(lv),
-                                size=12,
-                                weight=ft.FontWeight.W_600,
-                                color="#FFFFFF" if ci["energy"] == lv else p["text"],
-                            ),
-                            width=28,
-                            height=28,
-                            border_radius=9,
-                            bgcolor=p["accent"] if ci["energy"] == lv else p["surface_alt"],
-                            alignment=ft.Alignment.CENTER,
-                            on_click=make_energy_handler(lv),
-                        )
-                        for lv in range(1, 6)
-                    ],
-                    spacing=5,
-                ),
+                energy_pills,
             ],
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
@@ -1708,7 +1738,7 @@ async def main(page: ft.Page):
                 ft.Row(
                     [
                         ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_water_handler(-1)),
-                        ft.Text(f"💧 {ci['water']}/8", size=13, weight=ft.FontWeight.W_600, color=p["text"]),
+                        water_text,
                         ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_size=20, icon_color=p["accent"], on_click=make_water_handler(1)),
                     ],
                     spacing=0,
@@ -1716,28 +1746,6 @@ async def main(page: ft.Page):
                 ),
             ],
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        )
-
-        ci_sym_row = ft.Row(
-            [
-                ft.Container(
-                    content=ft.Text(
-                        t(f"sym_{sk}"),
-                        size=11.5,
-                        color=p["accent"] if sk in ci["symptoms"] else p["muted"],
-                        weight=ft.FontWeight.W_600 if sk in ci["symptoms"] else ft.FontWeight.NORMAL,
-                    ),
-                    padding=ft.Padding.symmetric(horizontal=10, vertical=5),
-                    bgcolor=p["accent_soft"] if sk in ci["symptoms"] else p["surface_alt"],
-                    border=ft.Border.all(1, p["accent"] if sk in ci["symptoms"] else p["border"]),
-                    border_radius=14,
-                    on_click=make_ci_sym_handler(sk),
-                )
-                for sk in SYMPTOM_KEYS
-            ],
-            wrap=True,
-            spacing=6,
-            run_spacing=6,
         )
 
         checkin_card = ft.Container(
@@ -2624,6 +2632,7 @@ async def main(page: ft.Page):
         )
 
         page.add(ft.SafeArea(content, avoid_intrusions_bottom=False, expand=True))
+        page.update()
 
     render()
 
